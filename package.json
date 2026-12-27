@@ -19,7 +19,12 @@
     "test": "vitest run",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
     "migrate": "tsx src/db/migrate.ts",
-    "migrate:prod": "node dist/db/migrate.js"
+    "migrate:prod": "node dist/db/migrate.js",
+    "eval:offline": "tsx scripts/eval.ts --mode offline",
+    "eval:live": "tsx scripts/eval.ts --mode live",
+    "eval:hooks": "tsx scripts/evalHooks.ts",
+    "smoke:hooks": "tsx scripts/smokeHooks.ts",
+    "eval:prepare": "tsx scripts/prepareEvalData.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
