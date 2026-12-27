@@ -238,6 +238,34 @@ export function buildOpening(reason: TmsReasonCode, language: SupportedLanguage)
   return OPENINGS[reason][language];
 }
 
+export function buildCodOpeningWithoutPrepaid(language: SupportedLanguage): string {
+  switch (language) {
+    case 'hi':
+      return 'नमस्ते, पार्सल तैयार है लेकिन COD पर नकद उपलब्ध नहीं था। क्या आप दोबारा डिलीवरी शेड्यूल करना चाहेंगे?';
+    case 'ta':
+      return 'வணக்கம், பார்சல் தயாராக உள்ளது ஆனால் COD-க்கு பணம் இல்லை. மீண்டும் டெலிவரி திட்டமிட விரும்புகிறீர்களா?';
+    case 'hinglish':
+      return 'Hi, parcel ready hai lekin COD par cash nahi tha. Kya aap dobara delivery schedule karna chahenge?';
+    case 'en':
+    default:
+      return "Hi, the parcel is ready but cash on delivery wasn't available. Would you like to schedule another delivery attempt?";
+  }
+}
+
+export function buildGenericOpening(language: SupportedLanguage): string {
+  switch (language) {
+    case 'hi':
+      return 'नमस्ते, आपकी डिलीवरी में हम कैसे मदद कर सकते हैं?';
+    case 'ta':
+      return 'வணக்கம், உங்கள் டெலிவரியில் நாங்கள் எப்படி உதவ முடியும்?';
+    case 'hinglish':
+      return 'Hi, aapki delivery mein hum kaise help kar sakte hain?';
+    case 'en':
+    default:
+      return 'Hi, how can we help with your delivery?';
+  }
+}
+
 export function buildOptOutConfirmation(language: SupportedLanguage): string {
   return getTemplate(language, 'stop_confirm');
 }
