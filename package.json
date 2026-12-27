@@ -18,15 +18,14 @@
     "lint": "eslint .",
     "test": "vitest run",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "migrate": "tsx src/db/migrate.ts"
+    "migrate": "tsx src/db/migrate.ts",
+    "migrate:prod": "node dist/db/migrate.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -39,6 +38,8 @@
     "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^9.39.5",
     "globals": "^17.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "~5.9.3",

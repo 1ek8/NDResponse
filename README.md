@@ -6,6 +6,16 @@ AI agent that contacts failed-delivery (NDR) customers on a WhatsApp-style chat 
 
 Early build — Phase 0 foundations in progress.
 
+## Live skeleton
+
+Deployed as a single small Compute Engine VM (single replica, HTTP only for now):
+
+- Console: http://34.67.14.197/
+- Customer chat placeholder: http://34.67.14.197/c/demo-token
+- Health check: http://34.67.14.197/healthz
+
+See `docs/deployment.md` for the image/runtime layout, single-replica shape, and redeploy steps.
+
 ## Local setup
 
 Prerequisites: Node.js 20+ and Docker (for local PostgreSQL).
