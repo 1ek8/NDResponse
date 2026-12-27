@@ -27,6 +27,10 @@ curl http://localhost:3000/healthz
 
 Generate local secrets with `openssl rand -base64 32` (for `KEY_ENCRYPTION_SECRET` and `OPS_SESSION_SECRET`) and a non-default `OPS_PASSWORD` of at least 12 characters. Never commit `.env` or real keys.
 
+## Logging
+
+Runtime logs are structured JSON (Pino) and include a generated `request_id` (also returned as the `x-request-id` response header), route pattern, status, and latency. Known secret fields and PII patterns (credentials, phone numbers, pincodes, addresses, and keyed name fields) are redacted before output; request bodies, query strings, auth headers, and cookies are not logged by the request middleware. Adjust verbosity with `LOG_LEVEL`.
+
 ## Checks
 
 ```bash

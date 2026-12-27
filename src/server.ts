@@ -10,12 +10,12 @@ let shuttingDown = false;
 async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`Received ${signal}, shutting down`);
+  app.log.info({ signal }, 'shutting down');
   try {
     await app.close();
     process.exit(0);
   } catch (error) {
-    console.error('Error during shutdown', error);
+    app.log.error({ err: error }, 'error during shutdown');
     process.exit(1);
   }
 }
@@ -30,6 +30,6 @@ process.on('SIGTERM', () => {
 try {
   await app.listen({ port: config.PORT, host: '0.0.0.0' });
 } catch (error) {
-  console.error('Failed to start server', error);
+  app.log.error({ err: error }, 'failed to start server');
   process.exit(1);
 }
