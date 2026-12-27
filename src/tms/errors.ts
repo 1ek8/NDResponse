@@ -12,7 +12,8 @@ export type TmsErrorCode =
   | 'NETWORK'
   | 'TIMEOUT'
   | 'ABORTED'
-  | 'INVALID_RESPONSE';
+  | 'INVALID_RESPONSE'
+  | 'PAGINATION';
 
 export interface TmsErrorDetails {
   code: TmsErrorCode;
@@ -213,6 +214,12 @@ export class TmsTimeoutError extends TmsError {
 export class TmsAbortError extends TmsError {
   constructor(message = 'TMS request was aborted') {
     super(message, { code: 'ABORTED', retryable: false });
+  }
+}
+
+export class TmsPaginationError extends TmsError {
+  constructor(message: string) {
+    super(message, { code: 'PAGINATION', retryable: false });
   }
 }
 
