@@ -83,7 +83,7 @@ export function registerEvalHookRoutes(app: FastifyInstance, ctx: AppContext): v
   app.post(
     '/api/eval/conversations',
     {
-      preHandler: envGate,
+      onRequest: envGate,
       bodyLimit: config.HOOK_MAX_BODY_KB * 1024,
     },
     async (request, reply) => {
@@ -130,7 +130,7 @@ export function registerEvalHookRoutes(app: FastifyInstance, ctx: AppContext): v
   app.post<{ Params: { id: string } }>(
     '/api/eval/conversations/:id/messages',
     {
-      preHandler: envGate,
+      onRequest: envGate,
       bodyLimit: config.HOOK_MAX_BODY_KB * 1024,
     },
     async (request, reply) => {
