@@ -12,6 +12,8 @@ export interface LlmCompletionRequest {
   responseFormat?: 'text' | 'json';
   timeoutMs?: number;
   signal?: AbortSignal;
+  /** Stable routing session for providers that require it (e.g. OpenCode Go). */
+  sessionId?: string;
 }
 
 export interface LlmUsage {

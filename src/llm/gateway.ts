@@ -111,6 +111,11 @@ export class LlmGateway {
       ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
       ...(request.maxTokens !== undefined ? { maxTokens: request.maxTokens } : {}),
       ...(request.responseFormat !== undefined ? { responseFormat: request.responseFormat } : {}),
+      ...(request.sessionId !== undefined
+        ? { sessionId: request.sessionId }
+        : request.conversationId !== undefined
+          ? { sessionId: request.conversationId }
+          : {}),
       ...(request.timeoutMs !== undefined ? { timeoutMs: request.timeoutMs } : {}),
       ...(request.signal !== undefined ? { signal: request.signal } : {}),
     };

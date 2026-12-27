@@ -176,6 +176,37 @@ describe('OpenAiCompatibleProvider', () => {
     });
   });
 
+  it('defaults opencode to the Go endpoint and sends stable session routing headers', async () => {
+    const { fetchImpl, calls } = createFakeLlmFetch(() =>
+      jsonResponse({
+        model: MODEL,
+        choices: [{ message: { content: '{"intent":"other"}' } }],
+        usage: { prompt_tokens: 10, completion_tokens: 5 },
+      }),
+    );
+    const provider = createLlmProviderFromConfig(
+      {
+        LLM_PROVIDER: 'opencode',
+        LLM_MODEL: 'deepseek-v4.1-flash',
+        LLM_API_KEY: LLM_KEY,
+        LLM_BASE_URL: undefined,
+      },
+      { fetchImpl },
+    );
+    await provider.complete({
+      sessionId: 'conv-session-123',
+      messages: [{ role: 'user', content: 'hello' }],
+      responseFormat: 'json',
+    });
+    await provider.complete({ messages: [{ role: 'user', content: 'hello again' }] });
+    expect(calls[0]?.url).toBe('https://opencode.ai/inference/go/openai/v1/chat/completions');
+    expect(calls[0]?.headers['x-opencode-session']).toBe('conv-session-123');
+    expect(calls[0]?.headers['User-Agent']).toMatch(/^NDResponse\//);
+    expect(calls[1]?.headers['x-opencode-session']).toEqual(expect.any(String));
+    expect(calls[1]?.headers['x-opencode-session']?.length).toBeGreaterThan(8);
+    expect(OPENCODE_INFERENCE_BASE_URL).toBe('https://opencode.ai/inference/openai/v1');
+  });
+
   it('maps HTTP errors to typed provider errors without leaking keys or bodies', async () => {
     const cases: Array<{
       status: number;

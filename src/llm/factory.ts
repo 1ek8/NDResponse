@@ -1,7 +1,7 @@
 import type { AppConfig } from '../config/env.js';
 import { FakeLlmProvider } from './fake.js';
 import { LlmConfigurationError } from './errors.js';
-import { OPENAI_BASE_URL, OPENCODE_INFERENCE_BASE_URL, OpenAiCompatibleProvider } from './openai.js';
+import { OPENAI_BASE_URL, OPENCODE_GO_OPENAI_BASE_URL, OpenAiCompatibleProvider } from './openai.js';
 import type { LlmFetch, LlmProvider } from './types.js';
 
 export interface CreateLlmProviderOptions {
@@ -21,7 +21,7 @@ export function createLlmProviderFromConfig(
     }
     const baseUrl =
       config.LLM_BASE_URL ??
-      (config.LLM_PROVIDER === 'opencode' ? OPENCODE_INFERENCE_BASE_URL : OPENAI_BASE_URL);
+      (config.LLM_PROVIDER === 'opencode' ? OPENCODE_GO_OPENAI_BASE_URL : OPENAI_BASE_URL);
     const model =
       config.LLM_MODEL === 'fake'
         ? config.LLM_PROVIDER === 'opencode'
@@ -33,6 +33,7 @@ export function createLlmProviderFromConfig(
       baseUrl,
       apiKey: config.LLM_API_KEY,
       model,
+      ...(config.LLM_PROVIDER === 'opencode' ? { sendSessionHeaders: true } : {}),
       ...(options.fetchImpl !== undefined ? { fetchImpl: options.fetchImpl } : {}),
     });
   }

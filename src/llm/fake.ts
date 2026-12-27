@@ -19,6 +19,7 @@ function cloneRequest(request: LlmCompletionRequest): LlmCompletionRequest {
     ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
     ...(request.maxTokens !== undefined ? { maxTokens: request.maxTokens } : {}),
     ...(request.responseFormat !== undefined ? { responseFormat: request.responseFormat } : {}),
+    ...(request.sessionId !== undefined ? { sessionId: request.sessionId } : {}),
   };
 }
 

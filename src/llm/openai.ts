@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { scrubString } from '../lib/redact.js';
 import {
@@ -16,6 +17,8 @@ import type {
 } from './types.js';
 
 export const OPENCODE_INFERENCE_BASE_URL = 'https://opencode.ai/inference/openai/v1';
+/** OpenCode Go subscription endpoint (requires x-opencode-session header for routing). */
+export const OPENCODE_GO_OPENAI_BASE_URL = 'https://opencode.ai/inference/go/openai/v1';
 export const OPENAI_BASE_URL = 'https://api.openai.com/v1';
 
 const DEFAULT_TIMEOUT_MS = 20_000;
@@ -47,6 +50,10 @@ export interface OpenAiCompatibleProviderOptions {
   model: string;
   fetchImpl?: LlmFetch;
   timeoutMs?: number;
+  /** Send OpenCode Go routing headers (x-opencode-session + identifying User-Agent). */
+  sendSessionHeaders?: boolean;
+  defaultSessionId?: string;
+  userAgent?: string;
 }
 
 const defaultFetch: LlmFetch = (url, init) => globalThis.fetch(url, init);
@@ -84,6 +91,9 @@ export class OpenAiCompatibleProvider implements LlmProvider {
   private readonly apiKey: string;
   private readonly fetchImpl: LlmFetch;
   private readonly timeoutMs: number;
+  private readonly sendSessionHeaders: boolean;
+  private readonly defaultSessionId: string;
+  private readonly userAgent: string;
 
   constructor(options: OpenAiCompatibleProviderOptions) {
     if (typeof options.baseUrl !== 'string' || options.baseUrl.trim().length === 0) {
@@ -124,6 +134,9 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     this.apiKey = options.apiKey;
     this.timeoutMs = timeoutMs;
     this.fetchImpl = options.fetchImpl ?? defaultFetch;
+    this.sendSessionHeaders = options.sendSessionHeaders ?? false;
+    this.defaultSessionId = options.defaultSessionId ?? `ndresponse-${randomUUID()}`;
+    this.userAgent = options.userAgent ?? 'NDResponse/1.0';
   }
 
   async complete(request: LlmCompletionRequest): Promise<LlmCompletion> {
@@ -174,6 +187,12 @@ export class OpenAiCompatibleProvider implements LlmProvider {
           Accept: 'application/json',
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.apiKey}`,
+          ...(this.sendSessionHeaders
+            ? {
+                'User-Agent': this.userAgent,
+                'x-opencode-session': request.sessionId ?? this.defaultSessionId,
+              }
+            : {}),
         },
         body: JSON.stringify(payload),
         signal: controller.signal,
