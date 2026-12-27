@@ -1,9 +1,11 @@
 import 'dotenv/config';
 import { buildApp } from './app.js';
 import { loadConfig } from './config/env.js';
+import { seedBrandConfigs } from './db/repositories.js';
 
 const config = loadConfig();
 const app = buildApp({ config });
+await seedBrandConfigs(app.services.pool);
 
 let shuttingDown = false;
 

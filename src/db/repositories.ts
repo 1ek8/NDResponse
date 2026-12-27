@@ -459,6 +459,19 @@ export async function getConversationById(
   return row !== undefined ? mapConversationRow(row) : null;
 }
 
+export async function getConversationByIdForKeyHash(
+  db: Queryable,
+  id: string,
+  keyHash: string,
+): Promise<ConversationRecord | null> {
+  const result = await db.query<ConversationRow>(
+    'SELECT * FROM conversations WHERE id = $1 AND key_hash = $2',
+    [id, keyHash],
+  );
+  const row = result.rows[0];
+  return row !== undefined ? mapConversationRow(row) : null;
+}
+
 export async function getConversationByPublicToken(
   db: Queryable,
   token: string,

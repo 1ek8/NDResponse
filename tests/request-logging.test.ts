@@ -60,7 +60,7 @@ describe('request logging middleware', () => {
 
   it('never logs hook request bodies, TMS keys, cookies, auth headers, or PII', async () => {
     const { app, memory } = setupApp();
-    app.post('/api/eval/conversations', async (request) => {
+    app.post('/__test/eval-hook', async (request) => {
       request.log.info(
         { conversation_id: 'conv-1', key_hash_prefix: 'abcd1234' },
         'conversation started',
@@ -71,7 +71,7 @@ describe('request logging middleware', () => {
     try {
       const response = await app.inject({
         method: 'POST',
-        url: '/api/eval/conversations',
+        url: '/__test/eval-hook',
         headers: {
           authorization: 'Bearer request-auth-secret-123456',
           cookie: 'ops_session=session-secret-123',
@@ -122,7 +122,7 @@ describe('request logging middleware', () => {
       expect(completion).toMatchObject({
         request_id: started?.request_id,
         method: 'POST',
-        route: '/api/eval/conversations',
+        route: '/__test/eval-hook',
         status: 200,
       });
       expect(response.headers['x-request-id']).toBe(started?.request_id);

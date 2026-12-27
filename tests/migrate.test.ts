@@ -50,11 +50,17 @@ describe('database migrations', () => {
     expect(first.applied).toContain('0001_baseline.sql');
     expect(first.applied).toContain('0002_tms_writes.sql');
     expect(first.applied).toContain('0003_domain.sql');
+    expect(first.applied).toContain('0004_console.sql');
     expect(first.skipped).toEqual([]);
 
     const second = await runMigrations({ databaseUrl: TEST_DATABASE_URL });
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toEqual(['0001_baseline.sql', '0002_tms_writes.sql', '0003_domain.sql']);
+    expect(second.skipped).toEqual([
+      '0001_baseline.sql',
+      '0002_tms_writes.sql',
+      '0003_domain.sql',
+      '0004_console.sql',
+    ]);
 
     const pool = createPool(TEST_DATABASE_URL, { max: 1 });
     try {
@@ -65,6 +71,7 @@ describe('database migrations', () => {
         '0001_baseline.sql',
         '0002_tms_writes.sql',
         '0003_domain.sql',
+        '0004_console.sql',
       ]);
       const table = await pool.query<{ tms_writes: boolean; conversations: boolean }>(
         "SELECT to_regclass('public.tms_writes') IS NOT NULL AS tms_writes, to_regclass('public.conversations') IS NOT NULL AS conversations",
