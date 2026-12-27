@@ -111,6 +111,8 @@ lost-response, concurrent confirmations and post-commit no-second-write. `tests/
 
 ## Known limitations to state plainly
 
+- The sandbox tenant's NDR `attempted_at` timestamps are 1-3 days old, so the demo tenant's `% contacted within 30 min` KPI is 0 and TTR is measured in days even though mock invites go out within seconds of the poller seeing the NDR; in production with fresh NDR events the poller contacts within the 30-minute window (subject to the 30 rpm TMS limit).
+
 - Mock invite channel; customers are not contacted through real WhatsApp/SMS in this pilot.
 - Single replica, one TMS key: rate limit (30 rpm, poll budget 12) caps how fast 2,000 NDRs are cached/contacted.
 - TMS read-back lacks `landmark`, so address updates reconcile with same-key replay.

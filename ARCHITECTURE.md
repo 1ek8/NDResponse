@@ -18,7 +18,7 @@ flowchart LR
 ```
 
 - GCP project `promptcraft-gke-1ek8`, zone `asia-south1-a` (Mumbai), one `e2-micro` VM `ndresponse-skeleton`, static IP `35.200.246.129`.
-- Artifact Registry image `asia-south1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:1.0.0`.
+- Artifact Registry image `asia-south1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:1.0.2`.
 - Firewall allows only `tcp:80` and `tcp:443` to the `ndresponse-web` tag; Postgres port 5432 is not published on the host.
 - `REPLICA_COUNT=1` is enforced by env validation because the per-key TMS token bucket is in memory.
 - Secrets live only in `/opt/ndresponse/{app,db}.env` on the VM (mode 600); the image and repo contain no `.env` or keys.

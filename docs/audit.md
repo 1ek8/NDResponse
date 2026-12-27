@@ -1,6 +1,6 @@
 # Security and privacy audit
 
-Date: 27-28 Dec 2026. Scope: public repo `1ek8/NDResponse`, live deployment `https://ndresponse.byaniket.site`, production image `app:1.0.1`.
+Date: 27-28 Dec 2026. Scope: public repo `1ek8/NDResponse`, live deployment `https://ndresponse.byaniket.site`, production image `app:1.0.2`.
 
 ## Secrets and repo hygiene
 
@@ -34,7 +34,7 @@ Date: 27-28 Dec 2026. Scope: public repo `1ek8/NDResponse`, live deployment `htt
 ## Evaluation evidence
 
 - [x] Offline G1: 300 cases, full action accuracy 99.3% (dev 100%, holdout 98.0%), reattempt/address fields 100%, safety/opt-out/no-promise/native script 100%, 0 PII leaks, 0 duplicate writes.
-- [x] Live G1: see `eval/reports/live.md` / `live.json` for final numbers, costs and hard/accuracy gate status.
+- [x] Live G1 (`eval/reports/live.md` / `live.json`): real OpenCode Go `deepseek-v4.1-flash`, 300/300 action accuracy on full, dev and holdout, 100% strict+normalized field accuracy, safety/opt-out/no-promise/behaviour/script 100%, zero PII leaks, zero duplicate writes; 363 LLM calls, 9 deterministic fallbacks, total cost ₹2.2370, ₹0.0122 LLM-only per agent-resolved outcome (183 resolved); hard and accuracy gates pass.
 - [x] Hooks E2E 11/11 scenarios including lost write response, concurrent duplicate Hook 2, STOP after collect, no-reply reminder/handoff, pincode rejection, all synchronous outcomes (`eval/reports/hooks-e2e.md`).
 - [x] Synthetic hidden-style suite (12 tests) covers Sunday/+4 days, Indian numeric dates, unserviceable and transient pincode, Tamil STOP, abuse + discount, multi-turn corrections, vague/past-tense/ambiguous inputs, missing address fields, mid-chat variant switch, injection and concurrent duplicates.
 - [x] GitHub Actions CI green on `main` including `npm run verify`, `npm run eval:offline`, `npm run eval:hooks` and Docker image smoke job.
