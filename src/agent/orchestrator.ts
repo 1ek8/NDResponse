@@ -229,7 +229,17 @@ function parseJsonResponse(text: string): unknown {
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/i, '')
     .trim();
-  return JSON.parse(cleaned) as unknown;
+  try {
+    return JSON.parse(cleaned) as unknown;
+  } catch (error) {
+    // Some models wrap the JSON object in a sentence; accept the first complete object only.
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1)) as unknown;
+    }
+    throw error;
+  }
 }
 
 function identityFromNdr(ndr: TmsNdrEvent): {
@@ -860,7 +870,8 @@ export class ConversationOrchestrator {
         ],
         responseFormat: 'json',
         temperature: 0,
-        maxTokens: 120,
+        // Reasoning models spend completion tokens on hidden reasoning; keep enough budget for the JSON.
+        maxTokens: 400,
       });
       await addConversationCost(db, conversation.id, completion.costInr);
       const parsedJson = parseJsonResponse(completion.text);

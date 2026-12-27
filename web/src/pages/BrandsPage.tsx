@@ -107,11 +107,8 @@ export function BrandsPage({ csrf }: BrandsPageProps) {
       setError(null);
       const first = response.brands[0];
       if (first !== undefined) {
-        setSelectedBrand((current) => {
-          const resolved = response.brands.find((brand) => brand.brand === current) ?? first;
-          setDraft(draftFromBrand(resolved));
-          return resolved.brand;
-        });
+        setSelectedBrand(first.brand);
+        setDraft(draftFromBrand(first));
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not load brand rules.');
