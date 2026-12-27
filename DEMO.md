@@ -6,11 +6,11 @@
 **Dellivery NDR Rescue** is an AI agent that reaches NDR customers on chat in their language, fixes the delivery (new slot, corrected address, prepaid, or RTO), and writes the outcome back into the TMS so the ops desk can see everything and take over.
 
 ## Setup (fill in P0/P1)
-- Live URL: `http://34.67.14.197` (skeleton; single e2-micro VM, HTTP only until final deployment)
-- Console URL + demo credentials: `http://34.67.14.197/` (no console auth or demo tenant seeded yet; added in P7/P9; real secrets never committed)
+- Live URL: `http://35.200.246.129` (skeleton; single e2-micro VM in Mumbai `asia-south1`, HTTP only until final deployment)
+- Console URL + demo credentials: `http://35.200.246.129/` (no console auth or demo tenant seeded yet; added in P7/P9; real secrets never committed)
 - Eval hooks: `EVAL_HOOKS_ENABLED=false` on skeleton (enable in P9 after hooks exist)
 - Reset/seed demo data: `npm run seed` (TBD)
-- Health check: `GET http://34.67.14.197/healthz`
+- Health check: `GET http://35.200.246.129/healthz`
 
 ## 90-second flow (write fully in P1)
 1. **Open (10s):** ops console on the demo tenant — KPI cards (contacted within 30 min %, agent-resolved %, cost per agent-resolved shipment) + conversation list.

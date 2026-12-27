@@ -10,13 +10,13 @@ One small Compute Engine VM (`e2-micro`) runs two Docker containers on a private
 There is no load balancer, no GKE, no Cloud SQL, and no autoscaling; the skeleton is a single long-running replica. Public traffic reaches host port 80 through a narrowly scoped firewall rule (`tcp:80`, target tag `ndresponse-web`).
 
 - GCP project: `promptcraft-gke-1ek8`
-- Zone / region: `us-central1-a` / `us-central1`
-- Artifact Registry repository: `ndresponse` (Docker, `us-central1`)
+- Zone / region: `asia-south1-a` / `asia-south1` (Mumbai, India — chosen for Indian users)
+- Artifact Registry repository: `ndresponse` (Docker, `asia-south1`)
 - Instance: `ndresponse-skeleton`
-- Build artifact: `us-central1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:0.5.0`
-- Live URL: `http://34.67.14.197` (HTTP only for the Phase 0 skeleton; TLS/reverse proxy arrives with final deployment)
-- Health check: http://34.67.14.197/healthz → `{"status":"ok"}`
-- Console/chat placeholders: http://34.67.14.197/ and http://34.67.14.197/c/demo-token
+- Build artifact: `asia-south1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:0.5.0`
+- Live URL: `http://35.200.246.129` (HTTP only for the Phase 0 skeleton; TLS/reverse proxy arrives with final deployment)
+- Health check: http://35.200.246.129/healthz → `{"status":"ok"}`
+- Console/chat placeholders: http://35.200.246.129/ and http://35.200.246.129/c/demo-token
 
 ## Runtime image contents
 
@@ -36,15 +36,15 @@ It runs as the non-root `node` user and reads `PORT` from the environment. `.env
 ## Deploy / redeploy
 
 ```bash
-# Build for the VM architecture and push to Artifact Registry
-docker build --platform linux/amd64 -t us-central1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:0.5.0 .
-docker push us-central1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:0.5.0
+# Build for the VM architecture and push to Artifact Registry (Mumbai)
+docker build --platform linux/amd64 -t asia-south1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:0.5.0 .
+docker push asia-south1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:0.5.0
 
 # Create/update the single VM (startup script installs Docker, pulls the image,
 # runs migrations, and starts Postgres + the app)
 gcloud compute instances create ndresponse-skeleton \
   --project=promptcraft-gke-1ek8 \
-  --zone=us-central1-a \
+  --zone=asia-south1-a \
   --machine-type=e2-micro \
   --boot-disk-size=10GB \
   --boot-disk-type=pd-standard \
@@ -53,15 +53,15 @@ gcloud compute instances create ndresponse-skeleton \
   --tags=ndresponse-web \
   --service-account=ndresponse-vm@promptcraft-gke-1ek8.iam.gserviceaccount.com \
   --scopes=https://www.googleapis.com/auth/cloud-platform \
-  --metadata=app-image=us-central1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:0.5.0 \
+  --metadata=app-image=asia-south1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:0.5.0 \
   --metadata-from-file=startup-script=scripts/deploy/vm-startup.sh
 ```
 
 Required one-time GCP setup (already created for the skeleton):
 
-- Artifact Registry Docker repo `ndresponse` in `us-central1`.
-- Service account `ndresponse-vm@promptcraft-gke-1ek8.iam.gserviceaccount.com` with `roles/artifactregistry.reader`.
-- Firewall rule `ndresponse-allow-http` allowing `tcp:80` to tag `ndresponse-web`.
+- Artifact Registry Docker repo `ndresponse` in `asia-south1`.
+- Service account `ndresponse-vm@promptcraft-gke-1ek8.iam.gserviceaccount.com` with `roles/artifactregistry.reader` and `roles/logging.logWriter`.
+- Firewall rule `ndresponse-allow-http` allowing `tcp:80` to tag `ndresponse-web` (global rule, used by the Mumbai VM).
 
 Verify:
 
@@ -70,4 +70,4 @@ curl http://<EXTERNAL_IP>/healthz
 # {"status":"ok"}
 ```
 
-To redeploy a new image tag, update the `app-image` metadata and reset the instance, or SSH in and rerun the pull/migrate/start steps. To stop the skeleton, delete the instance (`gcloud compute instances delete ndresponse-skeleton --zone=us-central1-a`); the Artifact Registry repo and firewall rule can be deleted too.
+To redeploy a new image tag, update the `app-image` metadata and reset the instance, or SSH in and rerun the pull/migrate/start steps. To stop the skeleton, delete the instance (`gcloud compute instances delete ndresponse-skeleton --zone=asia-south1-a`); the Artifact Registry repo and firewall rule can be deleted too.

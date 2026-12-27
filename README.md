@@ -10,9 +10,9 @@ Early build — Phase 0 foundations in progress.
 
 Deployed as a single small Compute Engine VM (single replica, HTTP only for now):
 
-- Console: http://34.67.14.197/
-- Customer chat placeholder: http://34.67.14.197/c/demo-token
-- Health check: http://34.67.14.197/healthz
+- Console: http://35.200.246.129/
+- Customer chat placeholder: http://35.200.246.129/c/demo-token
+- Health check: http://35.200.246.129/healthz
 
 See `docs/deployment.md` for the image/runtime layout, single-replica shape, and redeploy steps.
 
