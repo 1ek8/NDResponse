@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidMasterKeySecret } from '../lib/crypto.js';
 
 const PLACEHOLDER_PATTERN =
   /(replace[-_ ]?me|change[-_ ]?me|changeme|placeholder|your[-_ ]|example|todo|secret[-_ ]?here|not[-_ ]?a[-_ ]?secret)/i;
@@ -38,17 +39,6 @@ function isStrongSessionSecret(value: string): boolean {
     !looksLikePlaceholder(value) &&
     !hasLowVariety(value)
   );
-}
-
-function isKeyEncryptionSecret(value: string): boolean {
-  if (value.trim() !== value) return false;
-  if (/^[0-9a-fA-F]{64}$/.test(value)) return true;
-  if (/^[A-Za-z0-9+/]{43}=?$/.test(value)) {
-    const normalized = value.endsWith('=') ? value : `${value}=`;
-    const decoded = Buffer.from(normalized, 'base64');
-    return decoded.length === 32 && decoded.toString('base64') === normalized;
-  }
-  return false;
 }
 
 function isDatabaseUrl(value: string): boolean {
@@ -117,7 +107,7 @@ export const envSchema = z.object({
 
   KEY_ENCRYPTION_SECRET: z
     .string()
-    .refine(isKeyEncryptionSecret, 'must be a 32-byte key encoded as base64 or 64-character hex'),
+    .refine(isValidMasterKeySecret, 'must be a 32-byte key encoded as base64 or 64-character hex'),
   OPS_SESSION_SECRET: z
     .string()
     .refine(isStrongSessionSecret, 'must be at least 32 characters and not a placeholder or weak value'),
