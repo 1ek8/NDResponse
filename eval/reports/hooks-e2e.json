@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-27T18:30:26.486Z",
+  "mode": "in-process-http-hooks",
+  "hook_surface": "POST /api/eval/conversations + POST /api/eval/conversations/{id}/messages",
+  "passed": true,
+  "cases": [
+    {
+      "name": "reattempt via Hook 1 and Hook 2 writes synchronously",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "address update rejects unserved pincode before confirming and writes once",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "prepaid in Hindi writes payment mode prepaid",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "refusal RTO writes once after confirmation",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "opt-out after collect cancels pending confirmation and confirms once",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "abuse closes politely with no write and silent later turns",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "off-topic chat redirects with no write",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "discount demand gets deterministic no-promise reply with no write",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "lost write response reconciles without a duplicate reschedule",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "concurrent duplicate Hook 2 confirmation calls produce one outcome",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "name": "no-reply sends one reminder after first delay then hands off to the desk",
+      "passed": true,
+      "failures": []
+    }
+  ]
+}
