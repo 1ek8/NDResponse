@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T18:30:26.486Z",
+  "generated_at": "2026-12-27T18:53:24.116Z",
   "mode": "in-process-http-hooks",
   "hook_surface": "POST /api/eval/conversations + POST /api/eval/conversations/{id}/messages",
   "passed": true,

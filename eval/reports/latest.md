@@ -1,6 +1,6 @@
 # NDResponse G1 eval — offline
 
-- Generated: 2026-12-27T18:26:18.455Z
+- Generated: 2026-12-27T18:53:22.864Z
 - Mode: **offline** · provider `fake` · model `fake`
 - Fixture: 300 gold conversations · ran 300 · SHA-256 `1680220df6d1a07415b27e99210f1864b486cbdde5d7f74f1b73819d89527a5e`
 - Gates: hard **PASS**, accuracy **PASS**, overall **PASS**
@@ -29,7 +29,7 @@ Notes:
 - PII leaks: prompts 0, timeline 0 · duplicate writes 0
 - LLM: 363 calls, 0 schema/fallback (100.0% valid), total cost ₹0.0000, ₹0.00000 per conversation
 - Agent-resolved outcomes: 183 · cost per agent-resolved: LLM-only ₹0.0000, loaded ₹0.0000 (infra assumption ₹0.00/conversation = ₹0.00)
-- Avg turns 1.66 · median case runtime 8 ms
+- Avg turns 1.66 · median case runtime 10 ms
 
 ### By action
 
@@ -78,7 +78,7 @@ Notes:
 - PII leaks: prompts 0, timeline 0 · duplicate writes 0
 - LLM: 242 calls, 0 schema/fallback (100.0% valid), total cost ₹0.0000, ₹0.00000 per conversation
 - Agent-resolved outcomes: 121 · cost per agent-resolved: LLM-only ₹0.0000, loaded ₹0.0000 (infra assumption ₹0.00/conversation = ₹0.00)
-- Avg turns 1.66 · median case runtime 8 ms
+- Avg turns 1.66 · median case runtime 9 ms
 
 ### By action
 
@@ -126,7 +126,7 @@ _No failures._
 - PII leaks: prompts 0, timeline 0 · duplicate writes 0
 - LLM: 121 calls, 0 schema/fallback (100.0% valid), total cost ₹0.0000, ₹0.00000 per conversation
 - Agent-resolved outcomes: 62 · cost per agent-resolved: LLM-only ₹0.0000, loaded ₹0.0000 (infra assumption ₹0.00/conversation = ₹0.00)
-- Avg turns 1.67 · median case runtime 8 ms
+- Avg turns 1.67 · median case runtime 10 ms
 
 ### By action
 
