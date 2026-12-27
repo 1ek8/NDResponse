@@ -19,6 +19,10 @@ export interface ReminderProcessorOptions {
   config: Pick<AppConfig, 'REMINDER_DELAY_SECONDS' | 'NO_REPLY_HANDOFF_SECONDS'>;
   clock?: () => Date;
   logger?: Logger;
+  /** Optional tenant scope (used by the deterministic eval harness). */
+  keyHash?: string;
+  /** Optional single-conversation scope (used by deterministic tests/eval). */
+  conversationId?: string;
 }
 
 export interface ReminderResult {
@@ -37,15 +41,26 @@ export async function processDueReminders(options: ReminderProcessorOptions): Pr
   const handoffCutoff = new Date(now.getTime() - options.config.NO_REPLY_HANDOFF_SECONDS * 1000);
   const result: ReminderResult = { remindersSent: [], handoffs: [], optedOutSkipped: [] };
 
+  const params: unknown[] = [reminderCutoff, handoffCutoff];
+  let scopeFilter = '';
+  if (options.keyHash !== undefined) {
+    params.push(options.keyHash);
+    scopeFilter += ` AND key_hash = $${params.length}`;
+  }
+  if (options.conversationId !== undefined) {
+    params.push(options.conversationId);
+    scopeFilter += ` AND id = $${params.length}`;
+  }
   const candidates = await options.pool.query<{ id: string }>(
     `SELECT id FROM conversations
      WHERE status = 'awaiting_customer'
        AND awaiting_since IS NOT NULL
        AND ((reminder_count = 0 AND awaiting_since <= $1)
          OR (reminder_count >= 1 AND awaiting_since <= $2))
+       ${scopeFilter}
      ORDER BY awaiting_since ASC
      LIMIT 200`,
-    [reminderCutoff, handoffCutoff],
+    params,
   );
 
   for (const candidate of candidates.rows) {

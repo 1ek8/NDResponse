@@ -598,7 +598,7 @@ export class ConversationOrchestrator {
         type: 'customer_message',
         actor: 'customer',
         summary: 'Customer message received',
-        payload: { message_id: inboundMessage.id, redacted_preview: masker.mask(text).slice(0, 160) },
+        payload: { message_id: inboundMessage.id, chars: text.length },
       });
 
       if (conversation.mode === 'human') {

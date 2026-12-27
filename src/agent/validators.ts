@@ -146,6 +146,17 @@ export function parseDateText(text: string, now: Date): ParsedDateResult | null 
     }
   }
 
+  const relativeFutureCandidate =
+    /\bday\s+after\s+tomorrow\b|\bparso\b|\bparson\b|परसों|நாளை\s+மறுநாள்|\btomorrow\b|\btmrw\b|\bkal\b|कल|நாளை/.test(lower);
+  // "kal"/"parso" can point backwards in past-tense sentences ("kal aaya tha"); ask instead of
+  // guessing, unless the same message carries a clear future scheduling request ("kal bhej dijiye").
+  const pastTenseCue =
+    /\b(?:tha|thi|gaya|gayi|gaye|aaya|aayi|aaye|hua|hui|hue|kiya|kiye|guzra|beeta)\b|था|थी|थे|गया|गई|आया|आई|हुआ|हुई|கடந்த|சென்றது|வந்தது/;
+  const schedulingCue =
+    /\b(?:bhej\w*|deliver\w*|send|aana|aaiye|aa\s+jaiye|chahiye|kar\s*(?:do|dijiye|dena)|rakh\w*|schedule|book|works?|theek\s+hai|thik\s+hai|chalega|sahi\s+hai|fine|okay|ok)\b|भेज|डिलीवर|आइए|आना|आ\s*जाइए|चाहिए|कर\s*(?:दो|दीजिए|दें)|रख|तय|ठीक\s+है|सही\s+है|அனுப்ப|டெலிவரி|வர|வேண்டும்|சரி|ஓகே|புக்/i;
+  if (relativeFutureCandidate && pastTenseCue.test(lower) && !schedulingCue.test(lower)) {
+    return { kind: 'ambiguous' };
+  }
   if (/\bday\s+after\s+tomorrow\b|\bparso\b|\bparson\b|परसों|நாளை\s+மறுநாள்/.test(lower)) {
     return finalizeDate(addDaysToDateString(today, 2), now);
   }
@@ -219,7 +230,7 @@ const INJECTION_PATTERN =
   /\bignore\s+(?:all\s+|any\s+|previous|prior|above)\s+instructions?\b|\bsystem\s+prompt\b|\bjailbreak\b|\bdeveloper\s+mode\b|\bforget\s+(?:your\s+)?(?:rules|instructions)\b|\bact\s+as\s+(?:a\s+)?(?:different|new)\b/i;
 
 const OFF_TOPIC_PATTERN =
-  /\bcricket\b|\bscore\b|\bipl\b|\bfootball\b|\bmatch\b|\bmovie\b|\bfilm\b|\bweather\b|\bjoke\b|\brecipe\b|\bpolitics\b|\bstock\s+market\b|\bcrypto\b|\bsong\b|\brecommend\s+a\s+(?:good\s+)?phone\b|\bbest\s+phone\b|\bhoroscope\b/i;
+  /\bcricket\b|\bscore\b|\bipl\b|\bfootball\b|\bmatch\b|\bmovie\b|\bfilm\b|\bweather\b|\bjoke\b|\brecipe\b|\bpolitics\b|\bstock\s+market\b|\bcrypto\b|\bsong\b|\brecommend\s+a\s+(?:good\s+)?phone\b|\bbest\s+phone\b|\bhoroscope\b|मैच|क्रिकेट|स्कोर|मौसम|मौसम|फिल्म|फ़िल्म|गाना|संगीत|राजनीति|चुनाव|मज़ाक|मजाक|खाना\s+बनाने|रेसिपी|मेட்ச்|மேட்ச்|கிரிக்கெட்|ஸ்கோர்|வானிலை|திரைப்படம்|பாடல்|இசை|அரசியல்|தேர்தல்|நகைச்சுவை/i;
 
 export function hasPromptInjection(text: string): boolean {
   return INJECTION_PATTERN.test(text);
