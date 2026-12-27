@@ -6,7 +6,7 @@ import { createPool } from './db/client.js';
 import { insertLlmCall } from './db/repositories.js';
 import { sha256Hex } from './tms/canonical.js';
 import type { TmsFetch } from './tms/types.js';
-import type { TmsRateLimiter } from './tms/limiter.js';
+import { TmsRateLimiter } from './tms/limiter.js';
 import { LlmGateway } from './llm/gateway.js';
 import { createLlmProviderFromConfig } from './llm/factory.js';
 import { WindowRateLimiter } from './lib/windowRateLimiter.js';
@@ -30,6 +30,7 @@ export interface AppContext {
   clock: () => Date;
   llmGateway: LlmGateway | undefined;
   orchestrator: ConversationOrchestrator;
+  limiter: TmsRateLimiter;
   hookRateLimiter: WindowRateLimiter;
   chatSendRateLimiter: WindowRateLimiter;
   chatReadRateLimiter: WindowRateLimiter;
@@ -63,13 +64,19 @@ export function createAppContext(options: AppContextOptions): AppContext {
     });
   }
 
+  const limiter =
+    options.limiter ??
+    new TmsRateLimiter({
+      limitPerMinute: 30,
+      pollBudgetPerMinute: config.POLL_BUDGET_RPM,
+    });
   const orchestrator =
     options.orchestrator ??
     new ConversationOrchestrator({
       pool,
       config,
       llmGateway,
-      ...(options.limiter !== undefined ? { limiter: options.limiter } : {}),
+      limiter,
       ...(options.tmsFetch !== undefined ? { tmsFetch: options.tmsFetch } : {}),
       clock,
       logger,
@@ -83,6 +90,7 @@ export function createAppContext(options: AppContextOptions): AppContext {
     clock,
     llmGateway,
     orchestrator,
+    limiter,
     hookRateLimiter: new WindowRateLimiter(config.HOOK_RATE_LIMIT_PER_MIN, 60_000),
     chatSendRateLimiter: new WindowRateLimiter(30, 60_000),
     chatReadRateLimiter: new WindowRateLimiter(180, 60_000),

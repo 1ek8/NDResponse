@@ -22,5 +22,5 @@ export async function truncateDomainTables(pool: pg.Pool): Promise<void> {
        ndr_cache, brand_configs, tenant_keys
      RESTART IDENTITY CASCADE`,
   );
-  await pool.query('TRUNCATE TABLE eval_runs, ops_sessions RESTART IDENTITY');
+  await pool.query('TRUNCATE TABLE eval_runs, ops_sessions, poller_state RESTART IDENTITY');
 }
