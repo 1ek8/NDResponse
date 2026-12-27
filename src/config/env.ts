@@ -117,8 +117,12 @@ export const envSchema = z.object({
   LLM_API_KEY: optionalString,
   TMS_DEMO_KEY: optionalString,
 
-  LLM_PROVIDER: z.enum(['openai', 'anthropic', 'gemini', 'fake', 'neon']).default('fake'),
+  LLM_PROVIDER: z.enum(['openai', 'anthropic', 'gemini', 'fake', 'neon', 'opencode']).default('fake'),
   LLM_MODEL: z.string().min(1).default('fake'),
+  LLM_BASE_URL: z.preprocess(
+    (value) => (value === undefined || value === '' ? undefined : value),
+    z.string().refine(isHttpUrl, 'must be a valid http(s) URL').optional(),
+  ),
   LLM_SPEND_CAP_INR: numberFromEnv(0, 500),
   INFRA_COST_PER_CONVERSATION_INR: numberFromEnv(0, 0),
 
