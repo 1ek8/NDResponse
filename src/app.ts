@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Fastify, { LogController, type FastifyError } from 'fastify';
 import type { Logger } from 'pino';
 import type { AppConfig } from './config/env.js';
 import { createLogger } from './lib/logger.js';
+import { createWebNotFoundHandler } from './lib/staticWeb.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -13,10 +16,17 @@ declare module 'fastify' {
 export interface BuildAppOptions {
   config: AppConfig;
   logger?: Logger;
+  webDistDir?: string | null;
 }
 
-export function buildApp({ config, logger }: BuildAppOptions) {
+function defaultWebDistDir(): string {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  return path.resolve(here, '..', 'web', 'dist');
+}
+
+export function buildApp({ config, logger, webDistDir }: BuildAppOptions) {
   const log = logger ?? createLogger({ level: config.LOG_LEVEL });
+  const resolvedWebDistDir = webDistDir === undefined ? defaultWebDistDir() : webDistDir;
   const app = Fastify({
     loggerInstance: log,
     logController: new LogController({
@@ -66,6 +76,8 @@ export function buildApp({ config, logger }: BuildAppOptions) {
   });
 
   app.get('/healthz', async () => ({ status: 'ok' }));
+
+  app.setNotFoundHandler(createWebNotFoundHandler(resolvedWebDistDir));
 
   return app;
 }

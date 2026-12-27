@@ -5,7 +5,11 @@ import { createTestLogger } from './helpers/logs.js';
 
 describe('GET /healthz', () => {
   it('returns 200 with only a status field and no secrets', async () => {
-    const app = buildApp({ config: testConfig(), logger: createTestLogger('silent').logger });
+    const app = buildApp({
+      config: testConfig(),
+      logger: createTestLogger('silent').logger,
+      webDistDir: null,
+    });
     try {
       const response = await app.inject({ method: 'GET', url: '/healthz' });
 
@@ -20,7 +24,11 @@ describe('GET /healthz', () => {
   });
 
   it('returns 404 for unknown routes', async () => {
-    const app = buildApp({ config: testConfig(), logger: createTestLogger('silent').logger });
+    const app = buildApp({
+      config: testConfig(),
+      logger: createTestLogger('silent').logger,
+      webDistDir: null,
+    });
     try {
       const response = await app.inject({ method: 'GET', url: '/does-not-exist' });
       expect(response.statusCode).toBe(404);

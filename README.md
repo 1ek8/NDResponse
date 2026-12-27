@@ -15,15 +15,19 @@ npm install
 cp .env.example .env   # then replace the placeholder secrets in .env
 docker compose up -d   # local Postgres (ndresponse + ndresponse_test databases)
 npm run migrate
-npm run dev
+npm run build          # server -> dist/, frontend -> web/dist/
+npm run dev            # serves API + built console/chat from Fastify on :3000
 ```
 
-Check the server:
+Open the placeholders:
 
-```bash
-curl http://localhost:3000/healthz
-# {"status":"ok"}
-```
+- Ops console: http://localhost:3000/
+- Customer chat: http://localhost:3000/c/demo-token
+- Health check: http://localhost:3000/healthz
+
+For frontend-only development you can run `npm run dev:web` (Vite on :5173, proxying `/api` and `/healthz` to :3000). Production uses the built files in `web/dist` served by Fastify, never the Vite dev server. `web/dist` is generated and ignored by git.
+
+The frontend lives under `web/` and uses the root `package.json` (no nested web package). All frontend-exposed values are public; secrets stay in the server environment and never use `VITE_*` variables.
 
 Generate local secrets with `openssl rand -base64 32` (for `KEY_ENCRYPTION_SECRET` and `OPS_SESSION_SECRET`) and a non-default `OPS_PASSWORD` of at least 12 characters. Never commit `.env` or real keys.
 

@@ -5,7 +5,7 @@ import { createTestLogger } from './helpers/logs.js';
 
 function setupApp() {
   const { logger, memory } = createTestLogger('debug');
-  const app = buildApp({ config: testConfig(), logger });
+  const app = buildApp({ config: testConfig(), logger, webDistDir: null });
   return { app, memory };
 }
 
@@ -173,7 +173,7 @@ describe('request logging middleware', () => {
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/c/secret-token-in-path?tms_api_key=query-secret-123',
+        url: '/api/unknown/secret-token-in-path?tms_api_key=query-secret-123',
       });
 
       expect(response.statusCode).toBe(404);
