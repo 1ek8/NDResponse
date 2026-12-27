@@ -1,6 +1,6 @@
 # Security and privacy audit
 
-Date: 27-28 Dec 2026. Scope: public repo `1ek8/NDResponse`, live deployment `https://ndresponse.byaniket.site`, production image `app:1.0.2`.
+Date: 27-28 Dec 2026. Scope: public repo `1ek8/NDResponse`, live deployment `https://ndresponse.byaniket.site`, production image `app:1.0.3`.
 
 ## Secrets and repo hygiene
 

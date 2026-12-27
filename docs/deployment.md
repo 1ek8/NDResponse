@@ -24,7 +24,7 @@ There is no load balancer, GKE, Cloud SQL or autoscaling. GCP firewall rules `nd
 - Zone / region: `asia-south1-a` / `asia-south1` (Mumbai, India)
 - Instance: `ndresponse-skeleton` (`e2-micro`, Debian 12, service account `ndresponse-vm@promptcraft-gke-1ek8.iam.gserviceaccount.com` with Artifact Registry reader + logging writer)
 - Artifact Registry repository: `ndresponse` (Docker, `asia-south1`)
-- Current image: `asia-south1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:1.0.2`
+- Current image: `asia-south1-docker.pkg.dev/promptcraft-gke-1ek8/ndresponse/app:1.0.3`
 - Startup script: `scripts/deploy/vm-startup.sh` (stores the Caddyfile, generates first-boot secrets, pulls image, runs migrations, starts Postgres/app, restarts Caddy, health-checks on localhost:3000)
 
 ## Runtime image
