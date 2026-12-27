@@ -2,9 +2,9 @@
 
 ## Runtime shape
 
-One long-running Node 20 TypeScript process (**one replica**, `REPLICA_COUNT=1`): Fastify serves the API, the built React console/chat from `web/dist`, and runs the background worker (poller + reminder scheduler) in-process. PostgreSQL stores all state; Pino emits structured JSON logs with request IDs and redaction. Production runs the single container on one Mumbai `e2-micro` VM with Postgres beside it (`docs/deployment.md`). No serverless worker, no multi-replica worker race.
+One long-running Node 20 TypeScript process (**one replica**, `REPLICA_COUNT=1`): Fastify serves the API, the built React console/chat from `web/dist`, and runs the background worker (poller + reminder scheduler) in-process. PostgreSQL stores all state; Pino emits structured JSON logs with request IDs and redaction. Production runs the single app container behind Caddy (TLS) on one Mumbai `e2-micro` VM with Postgres beside it (`docs/deployment.md`). No serverless worker, no multi-replica worker race.
 
-Stack: Fastify, Zod-validated env, PostgreSQL (`pg` + SQL migrations), React/Vite/Tailwind under `web/`, Pino, Vitest, Docker, GitHub Actions, GCP Artifact Registry/Compute Engine. LLM and invite delivery are provider abstractions (`LLM_PROVIDER=fake` in tests; `INVITE_CHANNEL=mock` in the pilot).
+Stack: Fastify, Zod-validated env, PostgreSQL (`pg` + SQL migrations), React/Vite/Tailwind under `web/`, Pino, Vitest, Docker, GitHub Actions, GCP Artifact Registry/Compute Engine. LLM and invite delivery are provider abstractions (`LLM_PROVIDER=opencode` via the OpenCode Go endpoint in production, `fake` in tests; `INVITE_CHANNEL=mock` in the pilot).
 
 ## Component diagram
 
@@ -91,10 +91,10 @@ Read-back exposure and idempotency evidence are in `docs/tms-integration.md`. Co
 - **Idempotent writes:** one logical write = one persisted ledger row + stable canonical-payload `Idempotency-Key`; retries and reconciliation replay the same key; per-conversation row lock prevents two outcomes; `write_failed` hands off safely.
 - **Rate limits:** shared per-key token bucket (30 req/min key limit), writes/hooks prioritised over polling (`POLL_BUDGET_RPM=12` default), 429/Retry-After honoured, exponential backoff + jitter, bounded waits for synchronous hooks.
 - **Single replica:** in-memory limiter and in-process worker assume `REPLICA_COUNT=1`; reminders are DB-claimed with `FOR UPDATE SKIP LOCKED` and re-check opt-out immediately before send.
-- **Brand config (G2):** loaded per conversation by brand from a strict validated seed; unknown brand falls back to safe defaults without crashing; config supplies `tone`, optional `greeting_style`, `allowed_actions` (only `reattempt|address_update|prepaid`), and `languages` (subset of `en|hinglish|hi|ta`). Policy actions (`rto`, `opt_out`) and the safety floor are code constants and are never configurable. Config version is recorded on the conversation/timeline; edits apply to new conversations only. Console editor is P7.5.
-- **Evaluation:** fake-LLM offline invariants in CI, live LLM eval on 300 gold conversations (200 dev/100 holdout) and HTTP hook E2E (P8), cost per agent-resolved shipment reported LLM-only and with optional infra assumption.
+- **Brand config (G2):** loaded per conversation by brand from a strict validated seed; unknown brand falls back to safe defaults without crashing; config supplies `tone`, optional `greeting_style`, `allowed_actions` (only `reattempt|address_update|prepaid`), and `languages` (subset of `en|hinglish|hi|ta`). Policy actions (`rto`, `opt_out`) and the safety floor are code constants and are never configurable. Config version is recorded on the conversation/timeline; edits apply to new conversations only. The console brand editor enforces the strict schema and rejects safety-floor changes.
+- **Evaluation:** fake-LLM offline invariants in CI, live LLM eval on 300 gold conversations (200 dev/100 holdout) and HTTP hook E2E, cost per agent-resolved shipment reported LLM-only and with optional infra assumption. See root `ARCHITECTURE.md` and `eval/reports/`.
 
-## Data model (planned/implemented tables)
+## Data model
 
 - `tenant_keys` (`key_hash` PK, encrypted key envelope pieces, label, timestamps)
 - `ndr_cache` (tenant-scoped copied NDR data/payload, reason, brand, status, attempted_at)
@@ -106,6 +106,8 @@ Read-back exposure and idempotency evidence are in `docs/tms-integration.md`. Co
 - `brand_configs` (brand PK, tone, allowed_actions, languages, greeting_style?, version, updated_at)
 - `llm_calls` (redacted prompt/response, provider/model, tokens, cost_inr, latency, guardrail status)
 - `eval_runs` (mode, model, summary, report path)
+- `ops_sessions` (console sessions + CSRF token, expiry, revocation)
+- `poller_state` (poller checkpoint per tenant key)
 - `schema_migrations` (migration runner bookkeeping)
 
 Metrics are computed per tenant from these tables using the definitions in `docs/policy-matrix.md`.

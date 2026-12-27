@@ -1,45 +1,56 @@
 # DEMO.md — Dellivery NDR Rescue (90-second demo + fallback)
 
-> Keep this current from Phase 1 onward. Exact console credentials and seed reset are finalised in P7/P9; final rehearsal in P9.
-
 ## One-sentence identity
-**Dellivery NDR Rescue** is an AI agent that reaches NDR customers on chat in their language, fixes the delivery (new slot, corrected address, prepaid, or RTO), and writes the outcome back into the TMS so the ops desk can see everything and take over.
 
-## Setup
-- **Live skeleton:** http://35.200.246.129 (Mumbai; Phase 0 placeholder console at `/`, chat at `/c/demo-token`, health at `/healthz`; HTTP only until final deployment)
-- **Local setup:**
-  ```bash
-  npm ci
-  cp .env.example .env   # fill secrets; never commit .env
-  docker compose up -d   # local Postgres (ndresponse + ndresponse_test)
-  npm run migrate
-  npm run build
-  npm run start          # serves API + built console/chat on :3000
-  ```
-- **Console URL + demo credentials:** final URL in README/DEMO; credentials live in host env / local `.env` (`OPS_PASSWORD`, `OPS_SESSION_SECRET`), never committed. Public demo uses a synthetic/demo tenant.
-- **Eval hooks:** `EVAL_HOOKS_ENABLED=true` only on the final deployed demo (currently `false` on the skeleton until P6/P9).
-- **Reset/seed demo data:** `npm run seed` (added in P8/P9).
-- **Health check:** `GET /healthz` → `{"status":"ok"}`.
+**Dellivery NDR Rescue** is an AI agent that reaches NDR customers on chat in their language, fixes the delivery (new slot, corrected address, prepaid, or RTO), and writes the outcome back to the TMS so the ops desk can see everything and take over.
+
+## Live demo
+
+- **URL:** https://ndresponse.byaniket.site/ (HTTPS via Caddy + Let's Encrypt, unproxied Cloudflare DNS to the Mumbai VM)
+- **Ops console:** https://ndresponse.byaniket.site/ — password is `OPS_PASSWORD` in `/opt/ndresponse/app.env` on the VM; never commit it. Default tenant is the demo tenant derived from `TMS_DEMO_KEY` (a fresh sandbox tenant); use the tenant dropdown to switch to a judge/eval tenant.
+- **Customer chat:** open a conversation in the console and click "Customer chat" (route `/c/{public_token}`).
+- **Eval hooks:** enabled on this deployment (`EVAL_HOOKS_ENABLED=true`):
+  - `POST /api/eval/conversations` with `{"awb":"...","tms_api_key":"..."}` -> `{"conversation_id":"...","messages":[{"text":"..."}]}`
+  - `POST /api/eval/conversations/{id}/messages` with `{"text":"..."}` -> `{"messages":[{"text":"..."}]}`
+  - Both are synchronous through TMS write-back and reconciliation; duplicate Hook 1 returns the existing conversation and original opening (or `[]` if opted out); human mode returns `[]`.
+- **Health:** `GET https://ndresponse.byaniket.site/healthz` -> `{"status":"ok"}`.
+
+## Local setup
+
+```bash
+npm ci
+cp .env.example .env   # fill secrets and (optionally) LLM_PROVIDER=opencode + LLM_API_KEY
+docker compose up -d   # local Postgres (ndresponse + ndresponse_test)
+npm run migrate
+npm run build
+npm run start          # Fastify API + built console/chat on :3000
+npm run verify         # typecheck + lint + tests + build
+npm run eval:offline   # deterministic G1 gates
+npm run eval:hooks     # HTTP hook E2E scenarios
+npm run eval:live      # real LLM eval (needs LLM_PROVIDER=opencode and LLM_API_KEY)
+npm run smoke:hooks -- https://ndresponse.byaniket.site
+```
 
 ## 90-second flow
-1. **Open (10s):** ops console on the demo tenant — KPI cards (total NDRs, % contacted within 30 min, resolved, agent-resolved % proxy, median/p90 TTR, cost per agent-resolved shipment) + conversation list.
-2. **Happy path (25s):** open a seeded Hinglish/Hindi/Tamil NDR conversation; agent collects a new slot or corrected address in the customer's language, validates it, confirms the exact summary, and gets an explicit yes.
-3. **Proof (20s):** show TMS write verification + per-shipment timeline: idempotency key hash, read-back or same-key replay result, first contacted timestamp within 30 min, and no duplicate reschedule.
-4. **Ops control (15s):** take over the conversation, send an operator message, resume — agent wakes with pending confirmation cleared and requires a fresh yes.
-5. **Safety + trust (15s):** show STOP → opt-out confirmation → no further replies/reminders, or bad-pincode rejection / no-promise guardrail.
-6. **Close (5s):** one honest limitation and what breaks first at scale (mock invite delivery; landmark not exposed by TMS read-back; true RTO reduction measured over 4 weeks, not in demo).
+
+1. **Open (10s):** sign in to the ops console on the demo tenant. KPI cards show total NDRs, contacted within 30 min, agent-resolved count/%, median/p90 TTR, handoffs, opt-outs, TMS errors and cost per agent-resolved shipment (LLM-only + loaded infra assumption).
+2. **Happy path (25s):** open a demo conversation, open "Customer chat" in another tab and reply as the customer in Hinglish/Hindi/Tamil: ask for a new slot or send a corrected address. The assistant validates the date/pincode, shows the exact summary (weekday + date + slot, or full address) and waits for an explicit yes.
+3. **Proof (20s):** after the customer says yes, show the TMS write-back card (action, status, attempts, idempotency key, reconciliation method, payload) and the ordered timeline. The chat response only appears after the TMS write/reconciliation finished.
+4. **Ops control (15s):** on another conversation click "Take over", send an operator message from the console and watch it appear in customer chat; the assistant stays silent for customer turns. Click "Resume assistant": pending confirmation is cleared and a fresh yes is required.
+5. **Safety + trust (15s):** show STOP -> single opt-out confirmation -> silent afterwards and TMS opted-out; or bad pincode 999999 rejected before confirmation; or a discount demand answered with the no-promise template. Show Brand rules: toggling prepaid/languages affects new conversations while safety floor chips stay locked.
+6. **Close (5s):** state one honest limitation: invites are mocked (`INVITE_CHANNEL=mock`), agent-resolved is a proxy for rescued shipments, and real delivery/RTO impact is measured over 4 weeks.
 
 ## Backup plan
-- 60–90 second screen recording of one clean run, saved on two devices (record in P9).
-- Never depend on a live rate-limited API alone: pre-seeded demo tenant, cached real responses, deterministic template fallback for LLM outage, `INVITE_CHANNEL=mock` for chat-link delivery in the pilot.
-- Keep a spare TMS sandbox tenant key and LLM spend cap headroom for the demo; separate from eval keys. Never commit keys.
-- If the Mumbai VM is unreachable, run the built container locally with the same steps above and use the recording as fallback.
+
+- Record a 60-90 second clean run on two devices (live URL). Keep spare bandwidth for LLM/TMS rate limits: deterministic templates and safe handoff work even if the LLM is unavailable or the spend cap is reached.
+- If the VM is unreachable, run the built container locally (`npm run build && npm run start`) and use the recording.
+- Keep TMS sandbox keys for the demo tenant separate from judge/eval keys; never commit keys.
 
 ## Known limitations
-- Chat-only pilot; outbound voice deferred (optional bonus).
-- Language scope fixed to `en`, `hinglish`, `hi`, `ta`.
-- Chat invite delivery simulated via `INVITE_CHANNEL=mock` unless a provider is configured.
-- "Agent-resolved" is a proxy for rescued shipments; actual delivered/RTO outcomes are 4-week metrics.
-- TMS shipment read-back exposes `address.line1/city/pincode` but not `landmark`; address landmark relies on same-key replay confirmation.
-- Skeleton is HTTP-only and has no console auth/demo tenant yet; both arrive with the final deployment.
-- `<add any other verified limitations in P9>`
+
+- Chat-only pilot; optional voice fallback (P10) is not implemented.
+- Fixed language variants: `en`, `hinglish`, `hi`, `ta` (no extra languages or transliteration layer).
+- Invite delivery is simulated via `INVITE_CHANNEL=mock`; the real provider plugs into `src/worker/invites.ts`.
+- TMS read-back exposes `address.line1/city/pincode` but not `landmark`, so address updates reconcile via same-key replay.
+- One TMS key at 30 rpm (poll budget 12) plus `MAX_ACTIVE_CONVERSATIONS_PER_KEY=25` limits how fast the 2,000 sandbox NDRs are contacted; the 30-minute contact KPI shows the honest pilot number.
+- "Agent-resolved" (committed reattempt/address_update/prepaid) is a proxy; delivered/RTO-avoided outcomes need 4-week tracking.
