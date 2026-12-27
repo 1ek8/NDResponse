@@ -44,6 +44,8 @@ export function buildApp({ config, logger, webDistDir, ...contextOptions }: Buil
   const log = logger ?? createLogger({ level: config.LOG_LEVEL });
   const resolvedWebDistDir = webDistDir === undefined ? defaultWebDistDir() : webDistDir;
   const app = Fastify({
+    // Production runs behind Caddy on loopback; trust its X-Forwarded-For for per-client login rate limiting.
+    trustProxy: true,
     loggerInstance: log as unknown as FastifyBaseLogger,
     logController: new LogController({
       disableRequestLogging: true,
