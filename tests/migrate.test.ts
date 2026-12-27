@@ -49,22 +49,27 @@ describe('database migrations', () => {
     const first = await runMigrations({ databaseUrl: TEST_DATABASE_URL });
     expect(first.applied).toContain('0001_baseline.sql');
     expect(first.applied).toContain('0002_tms_writes.sql');
+    expect(first.applied).toContain('0003_domain.sql');
     expect(first.skipped).toEqual([]);
 
     const second = await runMigrations({ databaseUrl: TEST_DATABASE_URL });
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toEqual(['0001_baseline.sql', '0002_tms_writes.sql']);
+    expect(second.skipped).toEqual(['0001_baseline.sql', '0002_tms_writes.sql', '0003_domain.sql']);
 
     const pool = createPool(TEST_DATABASE_URL, { max: 1 });
     try {
       const rows = await pool.query<{ version: string }>(
         'SELECT version FROM schema_migrations ORDER BY version',
       );
-      expect(rows.rows.map((row) => row.version)).toEqual(['0001_baseline.sql', '0002_tms_writes.sql']);
-      const table = await pool.query<{ exists: boolean }>(
-        "SELECT to_regclass('public.tms_writes') IS NOT NULL AS exists",
+      expect(rows.rows.map((row) => row.version)).toEqual([
+        '0001_baseline.sql',
+        '0002_tms_writes.sql',
+        '0003_domain.sql',
+      ]);
+      const table = await pool.query<{ tms_writes: boolean; conversations: boolean }>(
+        "SELECT to_regclass('public.tms_writes') IS NOT NULL AS tms_writes, to_regclass('public.conversations') IS NOT NULL AS conversations",
       );
-      expect(table.rows[0]?.exists).toBe(true);
+      expect(table.rows[0]).toEqual({ tms_writes: true, conversations: true });
     } finally {
       await pool.end();
     }
