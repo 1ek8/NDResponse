@@ -137,7 +137,12 @@ async function main(): Promise<void> {
   const after = await postJson(baseUrl, `/api/eval/conversations/${conversationId}/messages`, { text: 'Actually change it please' });
   if (after.status === 200 && Array.isArray(after.json.messages)) {
     logStep('PASS', 'Post-commit change request returned a safe handoff reply without a second write');
-    const shipmentAgain = await client.getShipment(ndr.awb);
+    const shipmentAgain = await withTmsRetry(() => client.getShipment(ndr.awb), {
+      maxAttempts: 4,
+      baseDelayMs: 500,
+      maxDelayMs: 4000,
+      jitter: () => 0.5,
+    });
     const count = shipmentAgain.timeline.filter((event) => event.event === 'REATTEMPT_SCHEDULED').length;
     if (count !== 1) {
       logStep('FAIL', `Post-commit change created another write (${count} events)`);
