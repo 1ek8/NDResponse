@@ -10,27 +10,27 @@ Stack: Fastify, Zod-validated env, PostgreSQL (`pg` + SQL migrations), React/Vit
 
 ```mermaid
 flowchart LR
-  subgraph External[External clients and systems]
+  subgraph External [External clients and systems]
     TMS["Dellivery TMS sandbox"]
     Customer["Customer chat browser /c/:token"]
     Ops["Ops console browser /"]
     Judge["Eval hooks client"]
   end
 
-  subgraph App[Single Fastify process, one replica]
+  subgraph App [Single Fastify process, one replica]
     Web["Static web/dist server"]
     Hooks["Eval hooks, env-gated"]
     ChatApi["Chat API"]
-    ConsoleApi["Console API + metrics"]
-    Worker["Worker: poller + reminder scheduler"]
-    Orch["Orchestrator + policy state machine"]
+    ConsoleApi["Console API and metrics"]
+    Worker["Worker: poller and reminder scheduler"]
+    Orch["Orchestrator and policy state machine"]
     Safety["Safety: PII vault, STOP, no-promise, address extractor"]
     LLM["LLM gateway: redacted prompts, fake or real provider, spend cap"]
-    Commit["Commit pipeline + write ledger"]
+    Commit["Commit pipeline and write ledger"]
     TmsClient["TMS client: limiter, retries, pagination, reconcile"]
   end
 
-  subgraph Data[PostgreSQL]
+  subgraph Data [PostgreSQL]
     DB[("tenant_keys, ndr_cache, conversations, messages, timeline_events, tms_writes, opt_outs, brand_configs, llm_calls, eval_runs")]
   end
 
@@ -59,16 +59,18 @@ flowchart LR
 ```mermaid
 flowchart TD
   Inbound["Inbound turn: hook, chat, or reminder tick"] --> Lock["Lock conversation row in Postgres"]
-  Lock --> Decide["Policy + brand config decide allowed next step"]
+  Lock --> Decide["Policy and brand config decide allowed next step"]
   Decide --> Safety["Safety and validators: PII, STOP, dates, pincode, promises"]
-  Safety -->|"STOP or abuse or no-prompt outcome"| Close["Policy close or opt-out path; one write if opt_out"]
+  Safety -->|"Abuse, guardrail, no-reply, or handoff"| Close["Polite close, redirect, no-promise, or handoff; no TMS write"]
+  Safety -->|"STOP or opt-out"| OptOut["Fail-safe opt-out: confirm once; persist opt-out write with stable Idempotency-Key"]
   Safety -->|"Need more info or correction"| Ask["Deterministic or LLM-written reply; keep collecting"]
-  Safety -->|"Validated fix ready"| Confirm["Exact summary rendered from local fields; ask for explicit yes"]
+  Safety -->|"Validated fix or RTO intent"| Confirm["Exact summary rendered from local fields; ask for explicit yes"]
   Confirm -->|"Not an explicit yes"| Ask
   Confirm -->|"Explicit yes"| Persist["Guarded transition awaiting_confirm to committed; persist tms_writes pending with stable Idempotency-Key"]
   Persist --> Write["POST TMS write with Idempotency-Key"]
+  OptOut --> Write
   Write -->|"2xx success"| Applied["Mark applied; append timeline; update conversation"]
-  Write -->|"Timeout or 5xx or lost response"| ReadBack["Retry GET shipment read-back"]
+  Write -->|"Timeout, 5xx, or lost response"| ReadBack["Retry GET shipment read-back"]
   ReadBack -->|"Exposed field matches"| Applied
   ReadBack -->|"Not exposed, ambiguous, or read-back fails after retries"| Replay["Replay SAME Idempotency-Key; 200 or duplicate or 409 counts as applied"]
   Replay -->|"Applied"| Applied
