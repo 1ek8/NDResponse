@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ApiError, fetchChat, sendChatMessage, type ChatMessage, type ChatResponse } from '../api';
 import { formatDayLabel, formatTime, languageLabel, statusLabel, statusTone } from '../format';
-import { ErrorNote, SendIcon, Spinner, StatusBadge } from '../ui';
+import { ErrorNote, SendIcon, Spinner, StatusMark, buttonGraphite } from '../ui';
 
 interface ChatPageProps {
   token: string;
@@ -15,12 +15,6 @@ function disabledCopy(status: string, canReply: boolean): string | null {
   if (status === 'handoff' || status === 'write_failed') return 'The delivery desk will follow up here if needed.';
   if (status === 'closed_polite') return 'This conversation is closed.';
   return 'This conversation is closed.';
-}
-
-function senderLabel(message: ChatMessage): string {
-  if (message.sender === 'human') return 'Delivery desk';
-  if (message.sender === 'agent') return 'Delivery assistant';
-  return '';
 }
 
 export function ChatPage({ token }: ChatPageProps) {
@@ -109,8 +103,8 @@ export function ChatPage({ token }: ChatPageProps) {
 
   if (loading) {
     return (
-      <main className="flex min-h-[100dvh] items-center justify-center bg-paper px-4">
-        <div className="flex items-center gap-3 text-sm text-ink-muted">
+      <main className="flex min-h-[100dvh] items-center justify-center bg-page px-4">
+        <div className="flex items-center gap-2.5 text-[13px] text-ink3">
           <Spinner />
           Loading conversation
         </div>
@@ -120,17 +114,19 @@ export function ChatPage({ token }: ChatPageProps) {
 
   if (data === null) {
     return (
-      <main className="flex min-h-[100dvh] items-center justify-center bg-paper px-4">
-        <section className="w-full max-w-sm rounded-xl bg-surface p-6 text-center shadow-card ring-1 ring-line">
-          <h1 className="text-lg font-semibold text-ink">Chat not available</h1>
-          <p className="mt-2 text-sm leading-6 text-ink-muted">{fatalError ?? 'This chat link could not be opened.'}</p>
+      <main className="flex min-h-[100dvh] items-center justify-center bg-page px-4">
+        <section className="w-full max-w-[340px] text-center">
+          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">Chat not available</h1>
+          <p className="mt-1.5 text-[13px] leading-[1.5] text-ink3">
+            {fatalError ?? 'This chat link could not be opened.'}
+          </p>
           <button
             type="button"
             onClick={() => {
               setLoading(true);
               void load(false);
             }}
-            className="mt-5 inline-flex rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+            className={`${buttonGraphite} mt-5`}
           >
             Try again
           </button>
@@ -142,35 +138,33 @@ export function ChatPage({ token }: ChatPageProps) {
   const { conversation } = data;
   const closed = DISABLED_STATUSES.has(conversation.status) || !conversation.can_reply;
   const hint = disabledCopy(conversation.status, conversation.can_reply);
-  const activeLabel =
-    conversation.mode === 'human' && !closed ? 'Desk agent' : statusLabel(conversation.status);
-  const activeTone =
-    conversation.mode === 'human' && !closed ? 'accent' : statusTone(conversation.status);
+  const activeLabel = conversation.mode === 'human' && !closed ? 'Desk agent' : statusLabel(conversation.status);
+  const activeTone = conversation.mode === 'human' && !closed ? 'accent' : statusTone(conversation.status);
   const brandInitial = conversation.brand.trim().slice(0, 1).toUpperCase() || 'D';
 
   return (
-    <main className="flex h-[100dvh] justify-center bg-paper sm:px-4 sm:py-5">
-      <div className="flex h-full w-full max-w-[520px] flex-col overflow-hidden bg-paper sm:rounded-2xl sm:bg-surface sm:shadow-raised sm:ring-1 sm:ring-line">
-        <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-3.5 sm:px-5">
+    <main className="flex h-[100dvh] justify-center bg-page sm:px-4 sm:py-4">
+      <div className="flex h-full w-full max-w-[480px] flex-col overflow-hidden bg-page sm:rounded-[18px] sm:shadow-raised">
+        <header className="flex items-center gap-3 border-b border-hairline px-4 py-3.5 sm:px-5">
           <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-sm font-semibold text-paper"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-well text-[13px] font-semibold text-ink2"
             aria-hidden="true"
           >
             {brandInitial}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-semibold leading-6 text-ink">{conversation.brand}</h1>
-            <p className="truncate text-xs text-ink-muted">
-              Delivery support · {languageLabel(conversation.language)}
+            <h1 className="truncate text-[15px] font-semibold leading-tight text-ink">{conversation.brand}</h1>
+            <p className="mt-0.5 truncate text-[12.5px] text-ink3">
+              Delivery · {languageLabel(conversation.language)}
             </p>
           </div>
-          <StatusBadge tone={activeTone}>{activeLabel}</StatusBadge>
+          <StatusMark tone={activeTone}>{activeLabel}</StatusMark>
         </header>
 
         <section
           aria-label="Messages"
           aria-live="polite"
-          className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-paper px-4 py-5 sm:bg-surface sm:px-5"
+          className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-5"
         >
           {fatalError !== null && (
             <ErrorNote
@@ -181,50 +175,41 @@ export function ChatPage({ token }: ChatPageProps) {
             />
           )}
 
-          {messages.length === 0 && (
-            <p className="py-8 text-center text-sm text-ink-muted">No messages yet.</p>
-          )}
+          {messages.length === 0 && <p className="py-8 text-center text-[13px] text-ink3">No messages yet.</p>}
 
           {grouped.map((group) => (
             <div key={group.day} className="space-y-2.5">
               <div className="flex items-center gap-3">
-                <span className="h-px flex-1 bg-line" />
-                <span className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">{group.day}</span>
-                <span className="h-px flex-1 bg-line" />
+                <span className="h-px flex-1 bg-hairline" />
+                <span className="text-[11.5px] text-ink4">{group.day}</span>
+                <span className="h-px flex-1 bg-hairline" />
               </div>
               {group.items.map((message) => {
                 if (message.sender === 'system') {
                   return (
-                    <p key={message.id} className="text-center text-xs text-ink-faint">
+                    <p key={message.id} className="text-center text-[12px] text-ink4">
                       {message.text}
                     </p>
                   );
                 }
                 const mine = message.sender === 'customer';
-                const label = senderLabel(message);
                 return (
                   <div key={message.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                     <div
                       className={[
-                        'max-w-[86%] whitespace-pre-wrap break-words px-3.5 py-2.5 text-[15px] leading-6',
+                        'max-w-[86%] whitespace-pre-wrap break-words px-3.5 py-2.5 text-[14.5px] leading-[1.45]',
                         mine
-                          ? 'rounded-2xl rounded-br-md bg-bubble-customer text-bubble-customer-ink'
-                          : 'rounded-2xl rounded-bl-md bg-bubble-agent text-ink ring-1 ring-line',
+                          ? 'rounded-[14px] rounded-br-[4px] bg-graphite text-on-graphite'
+                          : 'rounded-[14px] rounded-bl-[4px] bg-well text-ink',
                       ].join(' ')}
                     >
-                      {label.length > 0 && (
-                        <p
-                          className={`mb-0.5 text-[11px] font-medium ${
-                            message.sender === 'human' ? 'text-accent' : 'text-ink-faint'
-                          }`}
-                        >
-                          {label}
-                        </p>
+                      {message.sender === 'human' && (
+                        <p className="mb-1 text-[11.5px] font-medium text-ink3">Delivery desk</p>
                       )}
                       <p>{message.text}</p>
                       <p
-                        className={`mt-1 text-right text-[10px] leading-4 ${
-                          mine ? 'text-bubble-customer-ink/65' : 'text-ink-faint'
+                        className={`mt-1 text-right text-[10.5px] leading-4 ${
+                          mine ? 'text-on-graphite/60' : 'text-ink4'
                         }`}
                       >
                         {formatTime(message.created_at)}
@@ -238,10 +223,10 @@ export function ChatPage({ token }: ChatPageProps) {
 
           {sending && (
             <div className="flex items-start" aria-label="Assistant is typing" role="status">
-              <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-bubble-agent px-4 py-3 ring-1 ring-line">
-                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-ink-faint" />
-                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-ink-faint" />
-                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-ink-faint" />
+              <div className="flex items-center gap-1.5 rounded-[14px] rounded-bl-[4px] bg-well px-4 py-3">
+                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-ink3" />
+                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-ink3" />
+                <span className="typing-dot h-1.5 w-1.5 rounded-full bg-ink3" />
               </div>
             </div>
           )}
@@ -249,14 +234,14 @@ export function ChatPage({ token }: ChatPageProps) {
         </section>
 
         {sendError !== null && (
-          <div className="border-t border-line bg-surface px-4 py-2.5 sm:px-5">
+          <div className="border-t border-hairline px-4 py-2.5 sm:px-5">
             <ErrorNote message={sendError} />
           </div>
         )}
 
-        <footer className="border-t border-line bg-surface px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
+        <footer className="border-t border-hairline px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
           {closed ? (
-            <p className="rounded-lg bg-surface-muted px-3.5 py-2.5 text-center text-sm text-ink-muted">
+            <p className="rounded-[11px] bg-well px-3.5 py-2.5 text-center text-[13px] text-ink3">
               {hint ?? 'This conversation is closed.'}
             </p>
           ) : (
@@ -269,26 +254,21 @@ export function ChatPage({ token }: ChatPageProps) {
                 ref={inputRef}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder="Type your reply"
+                placeholder="Type a reply"
                 autoComplete="off"
                 maxLength={4000}
                 disabled={sending}
-                className="min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 py-2.5 text-[15px] text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:opacity-60"
+                className="field min-w-0 flex-1"
               />
               <button
                 type="submit"
                 disabled={sending || draft.trim().length === 0}
                 aria-label="Send message"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-graphite inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px]"
               >
-                {sending ? <Spinner className="border-on-accent/40 border-t-on-accent" /> : <SendIcon />}
+                {sending ? <Spinner className="border-on-graphite/40 border-t-on-graphite" /> : <SendIcon size={17} />}
               </button>
             </form>
-          )}
-          {!closed && (
-            <p className="mt-2 text-center text-[11px] text-ink-faint">
-              Replies are handled by the delivery assistant for {conversation.brand}.
-            </p>
           )}
         </footer>
       </div>

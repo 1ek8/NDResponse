@@ -13,7 +13,7 @@ import { ConversationDetailPage } from '../pages/ConversationDetailPage';
 import { ConversationsPage } from '../pages/ConversationsPage';
 import { OverviewPage } from '../pages/OverviewPage';
 import { navigate, usePathname } from '../router';
-import { EmptyState, Spinner, buttonGhost } from '../ui';
+import { AlertIcon, EmptyState, SelectInput, Spinner, buttonQuiet } from '../ui';
 
 type AuthState =
   | { status: 'loading' }
@@ -35,8 +35,8 @@ function linkHandler(to: string) {
 }
 
 function tenantOptionLabel(prefix: string, conversations: number, suffix?: string): string {
-  const base = `${suffix ?? 'Tenant'} ${prefix} · ${conversations} ${conversations === 1 ? 'conversation' : 'conversations'}`;
-  return base;
+  const label = suffix ?? 'Tenant';
+  return `${label} ${prefix} · ${conversations} ${conversations === 1 ? 'chat' : 'chats'}`;
 }
 
 export function ConsoleApp() {
@@ -116,8 +116,8 @@ export function ConsoleApp() {
 
   if (auth.status === 'loading') {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-paper">
-        <div className="flex items-center gap-3 text-sm text-ink-muted">
+      <main className="flex min-h-dvh items-center justify-center bg-page">
+        <div className="flex items-center gap-2.5 text-[13px] text-ink3">
           <Spinner />
           Checking session
         </div>
@@ -152,30 +152,32 @@ export function ConsoleApp() {
 
   const tenantControl =
     demoHash !== null || otherTenants.length > 0 ? (
-      <div className="flex items-center gap-2">
-        <label htmlFor="tenant-select" className="sr-only">
-          Tenant
-        </label>
-        <select
-          id="tenant-select"
-          value={selectedTenant ?? ''}
-          onChange={(event) => {
-            const value = event.target.value;
-            setSelectedTenant(value === '' ? null : value);
-            if (pathname.startsWith('/conversations/')) navigate('/conversations');
-          }}
-          className="max-w-[200px] rounded-lg border border-line-strong bg-surface py-1.5 pl-2.5 pr-7 text-xs font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
-        >
-          {demoHash !== null && (
-            <option value="">{tenantOptionLabel(demoHash.slice(0, 12), tenants.find((t) => t.key_hash === demoHash)?.conversations ?? 0, 'Demo')}</option>
-          )}
-          {otherTenants.map((tenant) => (
-            <option key={tenant.key_hash} value={tenant.key_hash}>
-              {tenantOptionLabel(tenant.key_hash_prefix, tenant.conversations)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <SelectInput
+        id="tenant-select"
+        aria-label="Tenant"
+        value={selectedTenant ?? ''}
+        onChange={(event) => {
+          const value = event.target.value;
+          setSelectedTenant(value === '' ? null : value);
+          if (pathname.startsWith('/conversations/')) navigate('/conversations');
+        }}
+        className="w-[178px] [&_select]:h-9 [&_select]:text-[12.5px]"
+      >
+        {demoHash !== null && (
+          <option value="">
+            {tenantOptionLabel(
+              demoHash.slice(0, 12),
+              tenants.find((tenant) => tenant.key_hash === demoHash)?.conversations ?? 0,
+              'Demo',
+            )}
+          </option>
+        )}
+        {otherTenants.map((tenant) => (
+          <option key={tenant.key_hash} value={tenant.key_hash}>
+            {tenantOptionLabel(tenant.key_hash_prefix, tenant.conversations)}
+          </option>
+        ))}
+      </SelectInput>
     ) : null;
 
   const hasTenant = selectedTenant !== null || demoHash !== null;
@@ -195,41 +197,52 @@ export function ConsoleApp() {
       } catch {
         // keep raw id; the API will return 404
       }
-      content = <ConversationDetailPage conversationId={conversationId} tenant={selectedTenant} csrf={session.csrf_token} />;
+      content = (
+        <ConversationDetailPage
+          conversationId={conversationId}
+          tenant={selectedTenant}
+          csrf={session.csrf_token}
+        />
+      );
     } else {
       content = (
-        <div className="mx-auto max-w-xl py-10">
-          <EmptyState title="Page not found" description="That console page does not exist. Use the navigation above." />
+        <div className="mx-auto max-w-md py-12">
+          <EmptyState title="Page not found" description="That page does not exist. Use the navigation above." />
         </div>
       );
     }
   }
 
   return (
-    <div className="min-h-dvh bg-paper">
-      <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
-            <a href="/" onClick={linkHandler('/')} className="order-1 flex items-center gap-2.5 rounded-lg">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-xs font-bold text-paper" aria-hidden="true">
+    <div className="min-h-dvh bg-page">
+      <header className="border-b border-hairline bg-page">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
+            <a href="/" onClick={linkHandler('/')} className="order-1 flex items-center gap-2.5 rounded-[8px]">
+              <span
+                className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-graphite text-[12px] font-semibold text-on-graphite"
+                aria-hidden="true"
+              >
                 N
               </span>
-              <span className="text-[15px] font-semibold tracking-tight text-ink">NDResponse</span>
-              <span className="hidden rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted sm:inline">
-                Ops console
-              </span>
+              <span className="text-[14px] font-semibold tracking-[-0.01em] text-ink">NDResponse</span>
             </a>
-            <nav aria-label="Console" className="order-3 flex w-full items-center gap-1 overflow-x-auto lg:order-2 lg:w-auto lg:flex-1">
+
+            <nav
+              aria-label="Console"
+              className="order-3 flex w-full items-center gap-1 overflow-x-auto lg:order-2 lg:w-auto lg:flex-1"
+            >
               {NAV_ITEMS.map((item) => {
-                const active = item.to === '/' ? pathname === '/' : pathname === item.to || pathname.startsWith(`${item.to}/`);
+                const active =
+                  item.to === '/' ? pathname === '/' : pathname === item.to || pathname.startsWith(`${item.to}/`);
                 return (
                   <a
                     key={item.to}
                     href={item.to}
                     onClick={linkHandler(item.to)}
                     aria-current={active ? 'page' : undefined}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                      active ? 'bg-surface-muted text-ink' : 'text-ink-muted hover:bg-surface-muted/70 hover:text-ink'
+                    className={`shrink-0 rounded-[9px] px-2.5 py-1.5 text-[13px] transition-colors ${
+                      active ? 'bg-well text-ink' : 'text-ink3 hover:bg-well hover:text-ink'
                     }`}
                   >
                     {item.label}
@@ -237,9 +250,15 @@ export function ConsoleApp() {
                 );
               })}
             </nav>
+
             <div className="order-2 ml-auto flex items-center gap-1.5 lg:order-3">
               {tenantControl}
-              <button type="button" onClick={() => void handleSignOut()} disabled={signingOut} className={buttonGhost}>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={signingOut}
+                className={buttonQuiet}
+              >
                 {signingOut ? 'Signing out' : 'Sign out'}
               </button>
             </div>
@@ -247,20 +266,21 @@ export function ConsoleApp() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-[1120px] px-4 py-7 sm:px-6">
         {tenantsError !== null && (
-          <p role="alert" className="mb-4 rounded-lg border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-sm text-warn">
+          <p role="alert" className="mb-5 flex items-start gap-2 text-[13px] text-ink2">
+            <AlertIcon size={16} className="mt-px shrink-0 text-hue-orange" />
             {tenantsError}
           </p>
         )}
         {!hasTenant && pathname !== '/brands' ? (
           tenantsLoaded ? (
             <EmptyState
-              title="No tenant data yet"
-              description="Start a conversation through the eval hooks or set TMS_DEMO_KEY on the server, then reload this page."
+              title="No tenants yet"
+              description="Start a conversation through the eval hooks or set TMS_DEMO_KEY on the server, then reload."
             />
           ) : (
-            <div className="flex items-center gap-3 py-10 text-sm text-ink-muted">
+            <div className="flex items-center gap-2.5 py-10 text-[13px] text-ink3">
               <Spinner />
               Loading tenants
             </div>

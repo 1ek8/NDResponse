@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError, login } from '../api';
-import { LockIcon, Spinner, buttonPrimary, inputClass } from '../ui';
+import { AlertIcon, LockIcon, Spinner, buttonGraphite } from '../ui';
 
 interface LoginPageProps {
   onAuthenticated: () => Promise<void>;
@@ -38,24 +38,28 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-paper px-4 py-12">
-      <div className="w-full max-w-sm">
-        <div className="mb-7">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-sm font-bold text-paper" aria-hidden="true">
-              N
-            </span>
-            <span className="text-[17px] font-semibold tracking-tight text-ink">NDResponse</span>
-          </div>
-          <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink">Sign in to the ops console</h1>
-          <p className="mt-2 text-sm leading-6 text-ink-muted">
-            Monitor NDR recovery, check what the assistant wrote back to the TMS, and step in when a customer needs a person.
-          </p>
+    <main className="flex min-h-dvh items-center justify-center bg-page px-4 py-12">
+      <div className="w-full max-w-[360px]">
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-graphite text-[13px] font-semibold text-on-graphite"
+            aria-hidden="true"
+          >
+            N
+          </span>
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-ink">NDResponse</span>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-xl bg-surface p-5 shadow-raised ring-1 ring-line">
-          <label htmlFor="ops-password" className="block text-sm font-medium text-ink">
-            Console password
+        <h1 className="mt-8 text-balance text-[26px] font-semibold tracking-[-0.03em] text-ink">
+          Ops console
+        </h1>
+        <p className="mt-1.5 max-w-[300px] text-pretty text-[14px] leading-[1.5] text-ink3">
+          Sign in to monitor NDR recovery and take over chats.
+        </p>
+
+        <form onSubmit={handleSubmit} className="card mt-6 p-5">
+          <label htmlFor="ops-password" className="block text-[13px] font-medium text-ink">
+            Password
           </label>
           <input
             id="ops-password"
@@ -65,23 +69,28 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
             autoComplete="current-password"
             autoFocus
             disabled={submitting}
-            className={`${inputClass} mt-2`}
-            placeholder="Enter the ops password"
+            className="field mt-1.5"
+            placeholder="Enter password"
           />
           {error !== null && (
-            <p role="alert" className="mt-3 rounded-lg border border-danger/25 bg-danger-soft px-3 py-2 text-sm text-danger">
-              {error}
+            <p role="alert" className="enter-soft mt-3 flex items-start gap-2 text-[13px] leading-[1.45] text-ink2">
+              <AlertIcon size={16} className="mt-px shrink-0 text-hue-red" />
+              <span>{error}</span>
             </p>
           )}
-          <button type="submit" disabled={submitting || password.length === 0} className={`${buttonPrimary} mt-4 w-full`}>
-            {submitting && <Spinner className="border-on-accent/40 border-t-on-accent" />}
+          <button
+            type="submit"
+            disabled={submitting || password.length === 0}
+            className={`${buttonGraphite} mt-4 w-full`}
+          >
+            {submitting && <Spinner className="border-on-graphite/40 border-t-on-graphite" />}
             Sign in
           </button>
         </form>
 
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-muted">
-          <LockIcon size={13} />
-          Sessions are signed, HttpOnly and expire after 12 hours.
+        <p className="mt-4 flex items-center gap-1.5 text-[12.5px] text-ink3">
+          <LockIcon size={14} className="text-hue-blue" />
+          Sessions expire after 12 hours.
         </p>
       </div>
     </main>

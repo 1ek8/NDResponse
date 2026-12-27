@@ -95,7 +95,7 @@ Key source files:
 | Console backend | `src/console/{session,metrics,queries}.ts` |
 | Worker | `src/worker/{poller,invites,scheduler,index}.ts` |
 | Eval | `src/eval/{harness,normalize,report,hooksE2e,fakeTms}.ts`, `scripts/{eval,evalHooks,smokeHooks,prepareEvalData}.ts` |
-| Frontend | `web/src/{App.tsx,api.ts,format.ts,ui.tsx,router.ts}`, `web/src/console/ConsoleApp.tsx`, `web/src/pages/*.tsx` |
+| Frontend | `web/src/{App.tsx,api.ts,format.ts,ui.tsx,router.ts}`, `web/src/console/ConsoleApp.tsx`, `web/src/pages/*.tsx`, `web/src/lib/{flow.tsx,spring.ts}` (Keshav house style: Allo, graphite ink, cobalt accent, duotone icons, Flow digits) |
 
 ## Conversation state machine
 

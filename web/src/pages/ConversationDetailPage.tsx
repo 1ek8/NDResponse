@@ -21,19 +21,20 @@ import {
   statusLabel,
   statusTone,
 } from '../format';
+import { Flow } from '../lib/flow';
 import { navigate } from '../router';
 import {
+  AlertIcon,
   ArrowLeftIcon,
+  ArrowUpRightIcon,
   ErrorNote,
-  ExternalIcon,
+  Pill,
   SendIcon,
   Spinner,
-  StatusBadge,
-  buttonGhost,
-  buttonPrimary,
-  buttonSecondary,
+  StatusMark,
+  buttonGraphite,
+  buttonQuiet,
   cardClass,
-  inputClass,
 } from '../ui';
 
 interface ConversationDetailPageProps {
@@ -77,7 +78,7 @@ function BackLink() {
     navigate('/conversations');
   }
   return (
-    <a href="/conversations" onClick={handleClick} className={`${buttonGhost} -ml-2 mb-4`}>
+    <a href="/conversations" onClick={handleClick} className={`${buttonQuiet} -ml-2.5 mb-3`}>
       <ArrowLeftIcon size={16} />
       All conversations
     </a>
@@ -181,7 +182,7 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
     return (
       <div>
         <BackLink />
-        <div className="flex items-center gap-3 py-10 text-sm text-ink-muted">
+        <div className="flex items-center gap-2.5 py-10 text-[13px] text-ink3">
           <Spinner />
           Loading conversation
         </div>
@@ -226,12 +227,12 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="text-[24px] font-semibold tracking-[-0.03em] text-ink">
             {conversation.brand}
-            <span className="ml-2 font-normal text-ink-muted">{reasonLabel(conversation.reasonCode)}</span>
+            <span className="ml-2 font-normal text-ink3">{reasonLabel(conversation.reasonCode)}</span>
           </h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
-            <span className="font-mono text-[13px]">{conversation.awb}</span>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink3">
+            <span className="font-mono text-[12px] text-ink2">{conversation.awb}</span>
             <span aria-hidden="true">·</span>
             <span>{languageLabel(conversation.language)}</span>
             <span aria-hidden="true">·</span>
@@ -240,16 +241,16 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
             <span>Updated {formatRelative(conversation.updatedAt)}</span>
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {canTakeOver && (
-            <button type="button" onClick={() => void handleTakeover()} disabled={busy !== null} className={buttonPrimary}>
-              {busy === 'takeover' && <Spinner className="border-on-accent/40 border-t-on-accent" />}
+            <button type="button" onClick={() => void handleTakeover()} disabled={busy !== null} className={buttonGraphite}>
+              {busy === 'takeover' && <Spinner className="border-on-graphite/40 border-t-on-graphite" />}
               Take over
             </button>
           )}
           {conversation.mode === 'human' && (
-            <button type="button" onClick={() => void handleResume()} disabled={busy !== null} className={buttonSecondary}>
-              {busy === 'resume' && <Spinner className="h-3.5 w-3.5" />}
+            <button type="button" onClick={() => void handleResume()} disabled={busy !== null} className={buttonQuiet}>
+              {busy === 'resume' && <Spinner />}
               Resume assistant
             </button>
           )}
@@ -257,95 +258,97 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
             href={`/c/${encodeURIComponent(conversation.publicToken)}`}
             target="_blank"
             rel="noreferrer"
-            className={buttonSecondary}
+            className={buttonQuiet}
           >
             Customer chat
-            <ExternalIcon />
+            <ArrowUpRightIcon size={15} />
           </a>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-3">
         {conversation.mode === 'human' ? (
-          <StatusBadge tone="accent">Desk handling</StatusBadge>
+          <StatusMark tone="accent">Desk handling</StatusMark>
         ) : (
-          <StatusBadge tone={statusTone(conversation.status)}>{statusLabel(conversation.status)}</StatusBadge>
+          <StatusMark tone={statusTone(conversation.status)}>{statusLabel(conversation.status)}</StatusMark>
         )}
-        <StatusBadge tone={conversation.outcomeAction === null ? 'neutral' : 'good'}>
-          {outcomeLabel(conversation.outcomeAction)}
-        </StatusBadge>
       </div>
 
       {actionError !== null && (
-        <div className="mt-4">
+        <div className="mt-3">
           <ErrorNote message={actionError} />
         </div>
       )}
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-4 space-y-2.5">
         {conversation.mode === 'human' && conversation.status !== 'opted_out' && (
-          <div className="rounded-lg border border-accent/25 bg-accent-soft px-4 py-3 text-sm text-accent">
-            You are handling this conversation. The assistant is paused and customer replies appear in this thread.
+          <div className="card-flat enter-soft flex items-center gap-2.5 px-4 py-3 text-[13px] text-ink2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+            You are handling this conversation. The assistant is paused and customer replies land in the thread.
           </div>
         )}
         {conversation.status === 'write_failed' && (
-          <div className="rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
-            TMS write failed after retries. The customer was told the delivery desk will follow up. No second write will be sent automatically.
+          <div className="card-flat enter-soft flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-[13px] text-ink2">
+            <AlertIcon size={17} className="shrink-0 text-hue-red" />
+            <Pill tone="danger">Write failed</Pill>
+            <span>
+              TMS write failed after retries. The customer was told the desk will follow up. No second write is sent automatically.
+            </span>
           </div>
         )}
         {conversation.status === 'handoff' && (
-          <div className="rounded-lg border border-warn/25 bg-warn-soft px-4 py-3 text-sm text-warn">
-            Waiting for a person to follow up. The assistant stays silent unless you resume it.
+          <div className="card-flat enter-soft flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-[13px] text-ink2">
+            <AlertIcon size={17} className="shrink-0 text-hue-orange" />
+            <Pill tone="warn">Needs desk</Pill>
+            <span>Waiting for a person to follow up. The assistant stays silent unless you resume it.</span>
           </div>
         )}
         {conversation.status === 'opted_out' && (
-          <div className="rounded-lg border border-line bg-surface-muted px-4 py-3 text-sm text-ink-muted">
+          <div className="card-flat flex items-center gap-2.5 px-4 py-3 text-[13px] text-ink2">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-ink4" aria-hidden="true" />
             Customer opted out. Reminders are cancelled and messaging is disabled.
           </div>
         )}
       </div>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0 space-y-6">
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_348px]">
+        <div className="min-w-0 space-y-5">
           <section className={cardClass}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-ink">Conversation</h2>
-              <p className="text-xs text-ink-muted">
-                {messages.length} {messages.length === 1 ? 'message' : 'messages'} · First contact {formatDateTime(conversation.firstContactedAt)}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-5 py-3.5">
+              <h2 className="text-[14px] font-medium text-ink">Thread</h2>
+              <p className="text-[12.5px] text-ink3">
+                {messages.length} {messages.length === 1 ? 'message' : 'messages'} · first contact {formatDateTime(conversation.firstContactedAt)}
               </p>
             </div>
-            <div className="max-h-[440px] space-y-3 overflow-y-auto bg-paper p-4 sm:p-5">
-              {messages.length === 0 && <p className="py-6 text-center text-sm text-ink-muted">No messages yet.</p>}
+            <div className="max-h-[440px] space-y-3 overflow-y-auto px-5 py-4">
+              {messages.length === 0 && <p className="py-6 text-center text-[13px] text-ink3">No messages yet.</p>}
               {messages.map((message) => {
                 if (message.sender === 'system') {
                   return (
-                    <p key={message.id} className="text-center text-xs text-ink-faint">
+                    <p key={message.id} className="text-center text-[12px] text-ink4">
                       {message.text}
                     </p>
                   );
                 }
                 const mine = message.sender === 'customer';
-                const label =
-                  message.sender === 'human' ? 'Desk' : message.sender === 'agent' ? 'Assistant' : '';
+                const label = message.sender === 'human' ? 'Delivery desk' : '';
                 return (
                   <div key={message.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                     <div
                       className={[
-                        'max-w-[88%] whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-6',
+                        'max-w-[86%] whitespace-pre-wrap break-words px-3.5 py-2.5 text-[14px] leading-[1.45]',
                         mine
-                          ? 'rounded-2xl rounded-br-md bg-bubble-customer text-bubble-customer-ink'
-                          : 'rounded-2xl rounded-bl-md bg-bubble-agent text-ink ring-1 ring-line',
+                          ? 'rounded-[14px] rounded-br-[4px] bg-graphite text-on-graphite'
+                          : 'rounded-[14px] rounded-bl-[4px] bg-well text-ink',
                       ].join(' ')}
                     >
                       {label.length > 0 && (
-                        <p className={`mb-0.5 text-[11px] font-medium ${message.sender === 'human' ? 'text-accent' : 'text-ink-faint'}`}>
-                          {label}
-                        </p>
+                        <p className="mb-1 text-[11.5px] font-medium text-ink3">{label}</p>
                       )}
                       <p>{message.text}</p>
                       <p
-                        className={`mt-1 text-right text-[10px] leading-4 ${
-                          mine ? 'text-bubble-customer-ink/65' : 'text-ink-faint'
+                        className={`mt-1 text-right text-[11px] leading-4 ${
+                          mine ? 'text-on-graphite/60' : 'text-ink4'
                         }`}
                         title={formatDateTime(message.created_at)}
                       >
@@ -356,7 +359,7 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
                 );
               })}
             </div>
-            <div className="border-t border-line p-4">
+            <div className="border-t border-hairline p-4">
               {canMessage ? (
                 <form onSubmit={handleSendOperator} className="space-y-2">
                   <div className="flex items-center gap-2">
@@ -370,21 +373,21 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
                       placeholder="Reply as the delivery desk"
                       maxLength={4000}
                       disabled={sendingOperator}
-                      className={inputClass}
+                      className="field min-w-0 flex-1"
                     />
                     <button
                       type="submit"
                       disabled={sendingOperator || operatorText.trim().length === 0}
-                      className={`${buttonPrimary} shrink-0`}
+                      className={buttonGraphite}
                     >
-                      {sendingOperator ? <Spinner className="border-on-accent/40 border-t-on-accent" /> : <SendIcon size={16} />}
+                      {sendingOperator ? <Spinner className="border-on-graphite/40 border-t-on-graphite" /> : <SendIcon size={15} />}
                       Send
                     </button>
                   </div>
                   {operatorError !== null && <ErrorNote message={operatorError} />}
                 </form>
               ) : (
-                <p className="text-sm text-ink-muted">
+                <p className="text-[13px] text-ink3">
                   {conversation.status === 'opted_out'
                     ? 'Messaging is disabled after opt-out.'
                     : conversation.mode === 'agent'
@@ -396,56 +399,50 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
           </section>
 
           <section className={cardClass}>
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-ink">Timeline</h2>
-              <span className="text-xs text-ink-muted">{timeline.length} events</span>
+            <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
+              <h2 className="text-[14px] font-medium text-ink">Timeline</h2>
+              <span className="text-[12.5px] tabular-nums text-ink3">{timeline.length} events</span>
             </div>
-            <div className="p-5">
-              {timeline.length === 0 ? (
-                <p className="text-sm text-ink-muted">No timeline events yet.</p>
-              ) : (
-                <ol className="relative ml-1.5 space-y-4 border-l border-line pl-5">
-                  {timeline.map((event) => (
-                    <li key={event.id} className="relative">
-                      <span
-                        aria-hidden="true"
-                        className="absolute -left-[24.5px] top-1.5 h-2 w-2 rounded-full bg-line-strong ring-4 ring-surface"
-                      />
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                        <p className="text-sm font-medium text-ink">{event.summary}</p>
-                        <p className="shrink-0 text-xs text-ink-muted" title={formatDateTime(event.created_at)}>
-                          {formatDateTime(event.created_at)}
-                        </p>
-                      </div>
-                      <p className="mt-0.5 text-xs text-ink-muted">
-                        {humanize(event.type)} · {event.actor}
+            {timeline.length === 0 ? (
+              <p className="px-5 py-5 text-[13px] text-ink3">No timeline events yet.</p>
+            ) : (
+              <ol className="divide-y divide-hairline">
+                {timeline.map((event) => (
+                  <li key={event.id} className="px-5 py-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                      <p className="text-[13.5px] text-ink">{event.summary}</p>
+                      <p className="shrink-0 text-[12px] text-ink3" title={formatDateTime(event.created_at)}>
+                        {formatDateTime(event.created_at)}
                       </p>
-                      {event.payload !== null && event.payload !== undefined && (
-                        <details className="mt-1.5 text-xs text-ink-muted">
-                          <summary className="cursor-pointer select-none hover:text-ink">Event payload</summary>
-                          <pre className="mt-1.5 overflow-x-auto rounded-lg bg-surface-muted p-2.5 font-mono text-[11px] leading-5 text-ink">
-                            {prettyJson(event.payload)}
-                          </pre>
-                        </details>
-                      )}
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
+                    </div>
+                    <p className="mt-0.5 text-[12px] text-ink4">
+                      {humanize(event.type)} · {event.actor}
+                    </p>
+                    {event.payload !== null && event.payload !== undefined && (
+                      <details className="mt-1.5 text-[12px] text-ink3">
+                        <summary className="cursor-pointer select-none hover:text-ink">Payload</summary>
+                        <pre className="mt-1.5 overflow-x-auto rounded-[10px] bg-well p-3 font-mono text-[11.5px] leading-5 text-ink2">
+                          {prettyJson(event.payload)}
+                        </pre>
+                      </details>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
         </div>
 
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-5">
           <section className={`${cardClass} p-5`}>
-            <h2 className="text-sm font-semibold text-ink">Outcome</h2>
+            <h2 className="text-[14px] font-medium text-ink">Outcome</h2>
             {conversation.outcomeAction === null ? (
-              <p className="mt-2 text-sm text-ink-muted">No outcome committed yet.</p>
+              <p className="mt-2 text-[13px] text-ink3">No outcome committed yet.</p>
             ) : (
               <>
-                <p className="mt-2 text-base font-medium text-ink">{outcomeLabel(conversation.outcomeAction)}</p>
+                <p className="mt-2 text-[14px] font-medium text-ink">{outcomeLabel(conversation.outcomeAction)}</p>
                 {outcomeLines.length > 0 && (
-                  <ul className="mt-2 space-y-1 text-sm leading-6 text-ink-muted">
+                  <ul className="mt-1.5 space-y-0.5 text-[13px] leading-[1.45] text-ink2">
                     {outcomeLines.map((line, index) => (
                       <li key={index}>{line}</li>
                     ))}
@@ -453,22 +450,22 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
                 )}
               </>
             )}
-            <dl className="mt-4 grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
-              <dt className="text-ink-muted">Committed</dt>
-              <dd className="text-ink">{formatDateTime(conversation.committedAt)}</dd>
-              <dt className="text-ink-muted">Invite channel</dt>
-              <dd className="text-ink">{conversation.inviteChannel ?? 'None'}</dd>
-              <dt className="text-ink-muted">First contacted</dt>
-              <dd className="text-ink">{formatDateTime(conversation.firstContactedAt)}</dd>
-              <dt className="text-ink-muted">Reminders sent</dt>
-              <dd className="text-ink tabular-nums">{conversation.reminderCount}</dd>
-              <dt className="text-ink-muted">Brand rules</dt>
-              <dd className="text-ink">
-                v{conversation.brandConfigVersion} · {conversation.brandConfig.tone} tone ·{' '}
+            <dl className="mt-4 grid grid-cols-[104px_minmax(0,1fr)] gap-x-3 gap-y-2 border-t border-hairline pt-3.5 text-[12.5px]">
+              <dt className="text-ink3">Committed</dt>
+              <dd className="text-ink2">{formatDateTime(conversation.committedAt)}</dd>
+              <dt className="text-ink3">Invite channel</dt>
+              <dd className="text-ink2">{conversation.inviteChannel ?? 'None'}</dd>
+              <dt className="text-ink3">First contacted</dt>
+              <dd className="text-ink2">{formatDateTime(conversation.firstContactedAt)}</dd>
+              <dt className="text-ink3">Reminders sent</dt>
+              <dd className="tabular-nums text-ink2">{conversation.reminderCount}</dd>
+              <dt className="text-ink3">Brand rules</dt>
+              <dd className="text-ink2">
+                v{conversation.brandConfigVersion} · {conversation.brandConfig.tone} ·{' '}
                 {conversation.brandConfig.languages.map((language) => languageLabel(language)).join(', ')}
               </dd>
-              <dt className="text-ink-muted">Allowed actions</dt>
-              <dd className="text-ink">
+              <dt className="text-ink3">Allowed actions</dt>
+              <dd className="text-ink2">
                 {conversation.brandConfig.allowed_actions.length === 0
                   ? 'None (handoff only)'
                   : conversation.brandConfig.allowed_actions.map((action) => outcomeLabel(action)).join(', ')}
@@ -477,131 +474,141 @@ export function ConversationDetailPage({ conversationId, tenant, csrf }: Convers
           </section>
 
           <section className={cardClass}>
-            <div className="border-b border-line px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-ink">Shipment</h2>
+            <div className="border-b border-hairline px-5 py-3.5">
+              <h2 className="text-[14px] font-medium text-ink">Shipment</h2>
             </div>
             <div className="p-5">
               {ndr === null ? (
-                <p className="text-sm text-ink-muted">NDR data is not cached for this conversation.</p>
+                <p className="text-[13px] text-ink3">NDR data is not cached for this conversation.</p>
               ) : (
-                <dl className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
-                  <dt className="text-ink-muted">Brand</dt>
-                  <dd className="text-ink">{ndr.brand}</dd>
-                  <dt className="text-ink-muted">Reason</dt>
-                  <dd className="text-ink">
+                <dl className="grid grid-cols-[92px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-[13px]">
+                  <dt className="text-ink3">Brand</dt>
+                  <dd className="text-ink2">{ndr.brand}</dd>
+                  <dt className="text-ink3">Reason</dt>
+                  <dd className="text-ink2">
                     {reasonLabel(ndr.reason_code)}
-                    <span className="mt-0.5 block font-mono text-[10px] text-ink-faint">{ndr.reason_code}</span>
+                    <span className="mt-0.5 block font-mono text-[11px] text-ink4">{ndr.reason_code}</span>
                   </dd>
-                  <dt className="text-ink-muted">Courier remark</dt>
-                  <dd className="text-ink">{ndr.courier_remark}</dd>
-                  <dt className="text-ink-muted">Attempt</dt>
-                  <dd className="text-ink tabular-nums">#{ndr.attempt_no}</dd>
-                  <dt className="text-ink-muted">Failed attempt</dt>
-                  <dd className="text-ink">{formatDateTime(ndr.attempted_at)}</dd>
-                  <dt className="text-ink-muted">Payment</dt>
-                  <dd className="text-ink">
+                  <dt className="text-ink3">Courier remark</dt>
+                  <dd className="text-ink2">{ndr.courier_remark}</dd>
+                  <dt className="text-ink3">Attempt</dt>
+                  <dd className="tabular-nums text-ink2">#{ndr.attempt_no}</dd>
+                  <dt className="text-ink3">Failed attempt</dt>
+                  <dd className="text-ink2">{formatDateTime(ndr.attempted_at)}</dd>
+                  <dt className="text-ink3">Payment</dt>
+                  <dd className="text-ink2">
                     {ndr.payment_mode}
                     {ndr.cod_amount > 0 ? ` · ₹${ndr.cod_amount}` : ''}
                   </dd>
-                  <dt className="text-ink-muted">Customer</dt>
-                  <dd className="break-words text-ink">{ndr.customer.name}</dd>
-                  <dt className="text-ink-muted">Phone</dt>
-                  <dd className="text-ink">{ndr.customer.phone}</dd>
-                  <dt className="text-ink-muted">Address</dt>
-                  <dd className="break-words text-ink">
+                  <dt className="text-ink3">Customer</dt>
+                  <dd className="break-words text-ink2">{ndr.customer.name}</dd>
+                  <dt className="text-ink3">Phone</dt>
+                  <dd className="text-ink2">{ndr.customer.phone}</dd>
+                  <dt className="text-ink3">Address</dt>
+                  <dd className="break-words text-ink2">
                     {ndr.address.line1}
                     <span className="block">
                       {ndr.address.city} {ndr.address.pincode}
                     </span>
                   </dd>
-                  <dt className="text-ink-muted">Items</dt>
-                  <dd className="text-ink">
-                    {ndr.items.map((item) => `${item.name} × ${item.qty}`).join(', ')}
-                  </dd>
-                  <dt className="text-ink-muted">NDR ID</dt>
-                  <dd className="break-all font-mono text-xs text-ink">{ndr.ndr_id}</dd>
+                  <dt className="text-ink3">Items</dt>
+                  <dd className="text-ink2">{ndr.items.map((item) => `${item.name} × ${item.qty}`).join(', ')}</dd>
+                  <dt className="text-ink3">NDR ID</dt>
+                  <dd className="break-all font-mono text-[11.5px] text-ink2">{ndr.ndr_id}</dd>
                 </dl>
               )}
             </div>
           </section>
 
           <section className={cardClass}>
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-ink">TMS write-back</h2>
-              <span className="text-xs text-ink-muted">{writes.length} recorded</span>
+            <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
+              <h2 className="text-[14px] font-medium text-ink">TMS write-back</h2>
+              <span className="text-[12.5px] text-ink3">{writes.length} recorded</span>
             </div>
-            <div className="space-y-5 p-5">
+            <div className="p-5">
               {writes.length === 0 ? (
-                <p className="text-sm text-ink-muted">No TMS write recorded for this conversation.</p>
+                <p className="text-[13px] text-ink3">No TMS write recorded for this conversation.</p>
               ) : (
-                writes.map((write) => (
-                  <div key={write.id} className="space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-medium text-ink">{outcomeLabel(write.action)}</p>
-                      <StatusBadge tone={writeTone(write.status)}>{humanize(write.status)}</StatusBadge>
+                <div className="space-y-5">
+                  {writes.map((write) => (
+                    <div key={write.id} className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[13.5px] font-medium text-ink">{outcomeLabel(write.action)}</p>
+                        <StatusMark tone={writeTone(write.status)}>{humanize(write.status)}</StatusMark>
+                      </div>
+                      <dl className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[12.5px]">
+                        <dt className="text-ink3">Attempts</dt>
+                        <dd className="tabular-nums text-ink2">{write.attempts}</dd>
+                        <dt className="text-ink3">Verified</dt>
+                        <dd className="text-ink2">{formatDateTime(write.verified_at)}</dd>
+                        <dt className="text-ink3">Reconciled by</dt>
+                        <dd className="text-ink2">{reconMethod === null ? '—' : humanize(reconMethod)}</dd>
+                        <dt className="text-ink3">Idempotency key</dt>
+                        <dd className="break-all font-mono text-[11px] leading-5 text-ink2">{write.idempotency_key}</dd>
+                        {write.last_error !== null && (
+                          <>
+                            <dt className="text-ink3">Last error</dt>
+                            <dd className="break-words text-ink2">{write.last_error}</dd>
+                          </>
+                        )}
+                      </dl>
+                      <details className="text-[12px] text-ink3">
+                        <summary className="cursor-pointer select-none hover:text-ink">Write payload</summary>
+                        <pre className="mt-1.5 overflow-x-auto rounded-[10px] bg-well p-3 font-mono text-[11.5px] leading-5 text-ink2">
+                          {prettyJson(write.payload)}
+                        </pre>
+                      </details>
                     </div>
-                    <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-xs">
-                      <dt className="text-ink-muted">Attempts</dt>
-                      <dd className="tabular-nums text-ink">{write.attempts}</dd>
-                      <dt className="text-ink-muted">Verified</dt>
-                      <dd className="text-ink">{formatDateTime(write.verified_at)}</dd>
-                      <dt className="text-ink-muted">Reconciled by</dt>
-                      <dd className="text-ink">{reconMethod === null ? '—' : humanize(reconMethod)}</dd>
-                      <dt className="text-ink-muted">Idempotency key</dt>
-                      <dd className="break-all font-mono text-[11px] leading-5 text-ink">{write.idempotency_key}</dd>
-                      {write.last_error !== null && (
-                        <>
-                          <dt className="text-ink-muted">Last error</dt>
-                          <dd className="break-words text-danger">{write.last_error}</dd>
-                        </>
-                      )}
-                    </dl>
-                    <details className="text-xs text-ink-muted">
-                      <summary className="cursor-pointer select-none hover:text-ink">Write payload</summary>
-                      <pre className="mt-1.5 overflow-x-auto rounded-lg bg-surface-muted p-2.5 font-mono text-[11px] leading-5 text-ink">
-                        {prettyJson(write.payload)}
-                      </pre>
-                    </details>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
           </section>
 
           <section className={cardClass}>
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-ink">Cost and AI traces</h2>
-              <span className="text-xs text-ink-muted">{llmCalls.length} calls</span>
+            <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
+              <h2 className="text-[14px] font-medium text-ink">Cost and AI calls</h2>
+              <span className="text-[12.5px] text-ink3">{llmCalls.length} calls</span>
             </div>
-            <div className="space-y-3 p-5">
-              <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-xs">
-                <dt className="text-ink-muted">LLM spend</dt>
-                <dd className="tabular-nums text-ink">{formatInr(conversation.costInr, { compactSmall: true })}</dd>
+            <div className="p-5">
+              <dl className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[12.5px]">
+                <dt className="text-ink3">LLM spend</dt>
+                <dd className="text-ink2">
+                  <Flow
+                    value={Math.round(conversation.costInr * 10000)}
+                    format={(value) => formatInr(value / 10000, { compactSmall: true })}
+                    className="font-medium tabular-nums"
+                  />
+                </dd>
               </dl>
               {llmCalls.length === 0 ? (
-                <p className="text-sm text-ink-muted">No LLM calls were made for this conversation.</p>
+                <p className="mt-3 text-[13px] text-ink3">No LLM calls for this conversation.</p>
               ) : (
-                llmCalls.map((call) => (
-                  <details key={call.id} className="rounded-lg border border-line px-3 py-2.5 text-xs">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
-                      <span className="font-medium text-ink">
-                        {humanize(call.purpose)} · {call.model}
-                      </span>
-                      <span className="shrink-0 tabular-nums text-ink-muted">{formatInr(call.cost_inr, { compactSmall: true })}</span>
-                    </summary>
-                    <p className="mt-2 text-ink-muted">
-                      {call.prompt_tokens} in / {call.completion_tokens} out · {call.latency_ms} ms · {formatDateTime(call.created_at)}
-                    </p>
-                    <p className="mt-2 font-medium text-ink-muted">Prompt (redacted)</p>
-                    <pre className="mt-1 overflow-x-auto rounded-lg bg-surface-muted p-2.5 font-mono text-[11px] leading-5 text-ink">
-                      {prettyJson(call.prompt_redacted)}
-                    </pre>
-                    <p className="mt-2 font-medium text-ink-muted">Response (redacted)</p>
-                    <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-2.5 font-mono text-[11px] leading-5 text-ink">
-                      {call.response_redacted}
-                    </pre>
-                  </details>
-                ))
+                <div className="mt-2 divide-y divide-hairline">
+                  {llmCalls.map((call) => (
+                    <details key={call.id} className="py-2.5 text-[12.5px]">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
+                        <span className="text-[13px] text-ink2">
+                          {humanize(call.purpose)} · {call.model}
+                        </span>
+                        <span className="shrink-0 tabular-nums text-ink3">
+                          {formatInr(call.cost_inr, { compactSmall: true })}
+                        </span>
+                      </summary>
+                      <p className="mt-2 text-ink3">
+                        {call.prompt_tokens} in / {call.completion_tokens} out · {call.latency_ms} ms · {formatDateTime(call.created_at)}
+                      </p>
+                      <p className="mt-2 font-medium text-ink3">Prompt, redacted</p>
+                      <pre className="mt-1 overflow-x-auto rounded-[10px] bg-well p-3 font-mono text-[11px] leading-5 text-ink2">
+                        {prettyJson(call.prompt_redacted)}
+                      </pre>
+                      <p className="mt-2 font-medium text-ink3">Response, redacted</p>
+                      <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words rounded-[10px] bg-well p-3 font-mono text-[11px] leading-5 text-ink2">
+                        {call.response_redacted}
+                      </pre>
+                    </details>
+                  ))}
+                </div>
               )}
             </div>
           </section>

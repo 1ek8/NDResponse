@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ApiError, fetchMetrics, type Metrics } from '../api';
 import {
   formatDuration,
@@ -7,41 +7,51 @@ import {
   formatPercent,
   formatTime,
 } from '../format';
-import { EmptyState, ErrorNote, RefreshIcon, Spinner, buttonSecondary, cardClass } from '../ui';
+import { Flow } from '../lib/flow';
+import { navigate } from '../router';
+import {
+  AlertIcon,
+  EmptyState,
+  ErrorNote,
+  Pill,
+  RefreshIcon,
+  Spinner,
+  buttonQuiet,
+  cardClass,
+} from '../ui';
 
 interface OverviewPageProps {
   tenant: string | null;
 }
 
-function KpiCard({
+function MetricCell({
   label,
   value,
   side,
   caption,
 }: {
   label: string;
-  value: string;
-  side?: string | undefined;
-  caption: string;
+  value: ReactNode;
+  side?: ReactNode;
+  caption?: ReactNode;
 }) {
   return (
-    <section className={`${cardClass} p-5`}>
-      <p className="text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">{label}</p>
-      <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-ink">{value}</span>
-        {side !== undefined && <span className="text-sm font-medium text-ink-muted">{side}</span>}
+    <div className="bg-card p-5">
+      <p className="text-[12.5px] text-ink3">{label}</p>
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink">{value}</span>
+        {side !== undefined && <span className="text-[12.5px] text-ink3">{side}</span>}
       </div>
-      <p className="mt-3 text-[13px] leading-5 text-ink-muted">{caption}</p>
-    </section>
+      {caption !== undefined && <p className="mt-2 text-[12.5px] leading-[1.45] text-ink3">{caption}</p>}
+    </div>
   );
 }
 
-function OperationStat({ label, value, tone = 'default' }: { label: string; value: string; tone?: 'default' | 'warn' | 'danger' }) {
-  const valueClass = tone === 'warn' ? 'text-warn' : tone === 'danger' ? 'text-danger' : 'text-ink';
+function SmallStat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className="text-xs font-medium text-ink-muted">{label}</dt>
-      <dd className={`mt-1 text-xl font-semibold tabular-nums tracking-tight ${valueClass}`}>{value}</dd>
+    <div className="bg-card px-4 py-3.5">
+      <dt className="text-[12px] text-ink3">{label}</dt>
+      <dd className="mt-1 text-[17px] font-semibold leading-tight tracking-[-0.02em] text-ink">{children}</dd>
     </div>
   );
 }
@@ -83,23 +93,20 @@ export function OverviewPage({ tenant }: OverviewPageProps) {
     return () => window.clearInterval(timer);
   }, [load]);
 
-  const tenantLine =
+  const scopeLine =
     metrics !== null
-      ? `Tenant ${metrics.key_hash_prefix} · ${metrics.tenant.source === 'demo' ? 'demo tenant' : 'explicit tenant'}`
-      : null;
+      ? `Tenant ${metrics.key_hash_prefix} · ${metrics.tenant.source === 'demo' ? 'demo' : 'explicit'} · updated ${formatTime(metrics.generated_at)} IST`
+      : 'Loading tenant';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Recovery overview</h1>
-          <p className="mt-1.5 text-sm text-ink-muted">
-            {tenantLine ?? 'Loading tenant'}
-            {metrics !== null && ` · Updated ${formatTime(metrics.generated_at)} IST`}
-          </p>
+          <h1 className="text-[24px] font-semibold tracking-[-0.03em] text-ink">Recovery overview</h1>
+          <p className="mt-1 text-[13px] text-ink3">{scopeLine}</p>
         </div>
-        <button type="button" onClick={() => void load(true)} disabled={loading || refreshing} className={buttonSecondary}>
-          {refreshing ? <Spinner className="h-3.5 w-3.5" /> : <RefreshIcon />}
+        <button type="button" onClick={() => void load(true)} disabled={loading || refreshing} className={buttonQuiet}>
+          {refreshing ? <Spinner /> : <RefreshIcon size={16} />}
           Refresh
         </button>
       </div>
@@ -114,115 +121,202 @@ export function OverviewPage({ tenant }: OverviewPageProps) {
       )}
 
       {loading && metrics === null && (
-        <div aria-hidden="true" className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="h-[132px] animate-pulse rounded-xl bg-surface-muted motion-reduce:animate-none" />
-            ))}
-          </div>
-          <div className="h-40 animate-pulse rounded-xl bg-surface-muted motion-reduce:animate-none" />
+        <div aria-hidden="true" className="space-y-5">
+          <div className="card h-[220px] animate-pulse bg-well/40 motion-reduce:animate-none" />
+          <div className="card h-[110px] animate-pulse bg-well/40 motion-reduce:animate-none" />
         </div>
       )}
 
       {metrics !== null && (
         <>
           {metrics.total_ndrs === 0 && metrics.total_conversations === 0 ? (
-            <div className="rounded-xl bg-surface p-5 shadow-card ring-1 ring-line">
+            <div className={`${cardClass} px-4 py-4`}>
               <EmptyState
                 title="No NDRs for this tenant yet"
-                description="Once the poller or eval hooks start a conversation, recovery numbers appear here on the next refresh."
+                description="Start a conversation through the eval hooks or let the poller pick up new NDRs. Numbers appear here on the next refresh."
               />
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <KpiCard
-                  label="Agent-resolved"
-                  value={formatNumber(metrics.agent_resolved)}
-                  side={`${formatPercent(metrics.agent_resolved_pct)} of conversations`}
-                  caption={`Committed reattempts, address fixes and prepaid links across ${formatNumber(metrics.total_conversations)} conversations. Proxy for rescued shipments.`}
-                />
-                <KpiCard
-                  label="Contacted within 30 min"
-                  value={formatPercent(metrics.contacted_within_30_min_pct)}
-                  caption={`${formatNumber(metrics.contacted_within_30_min)} of ${formatNumber(metrics.total_ndrs)} NDRs got first contact within 30 minutes of the failed attempt.`}
-                />
-                <KpiCard
-                  label="Time to resolve"
-                  value={formatDuration(metrics.ttr?.median_seconds)}
-                  side={metrics.ttr !== null ? 'median' : undefined}
-                  caption={
-                    metrics.ttr === null
-                      ? 'No resolved conversations yet.'
-                      : `p90 ${formatDuration(metrics.ttr.p90_seconds)} across ${metrics.ttr.sample_size} resolved ${
-                          metrics.ttr.sample_size === 1 ? 'shipment' : 'shipments'
-                        }${metrics.ttr.fallback_count > 0 ? `, ${metrics.ttr.fallback_count} using start time fallback` : ''}.`
-                  }
-                />
-                <KpiCard
-                  label="Cost per resolved"
-                  value={formatInr(metrics.cost_per_agent_resolved.llm_only_inr, { compactSmall: true })}
-                  side={metrics.cost_per_agent_resolved.llm_only_inr !== null ? 'LLM only' : undefined}
-                  caption={
-                    metrics.cost_per_agent_resolved.llm_only_inr === null
-                      ? 'Appears once a shipment is resolved by the agent.'
-                      : `Loaded at ${formatInr(metrics.cost_per_agent_resolved.infra_cost_per_conversation_inr)} infra per conversation: ${formatInr(
-                          metrics.cost_per_agent_resolved.loaded_inr,
-                        )}. Target is under ₹10 LLM-only.`
-                  }
-                />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-ink2">
+                <span>
+                  <span className="font-medium text-ink">{metrics.agent_resolved}</span> of{' '}
+                  {metrics.total_conversations} conversations resolved by the agent
+                </span>
+                <span className="text-ink4" aria-hidden="true">
+                  ·
+                </span>
+                <span>
+                  {metrics.contacted_within_30_min} of {metrics.total_ndrs} NDRs contacted within 30 minutes
+                </span>
               </div>
 
-              <section className={`${cardClass} p-5 sm:p-6`}>
-                <h2 className="text-sm font-semibold text-ink">Operations</h2>
-                <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 xl:grid-cols-5">
-                  <OperationStat label="Total NDRs" value={formatNumber(metrics.total_ndrs)} />
-                  <OperationStat label="Conversations" value={formatNumber(metrics.total_conversations)} />
-                  <OperationStat label="Contacted" value={formatNumber(metrics.contacted)} />
-                  <OperationStat label="Handoffs waiting" value={formatNumber(metrics.handoffs)} tone={metrics.handoffs > 0 ? 'warn' : 'default'} />
-                  <OperationStat label="Opt-outs" value={formatNumber(metrics.opt_outs)} />
-                  <OperationStat
-                    label="TMS write failures"
-                    value={formatNumber(metrics.tms_write_failures)}
-                    tone={metrics.tms_write_failures > 0 ? 'danger' : 'default'}
+              {(metrics.handoffs > 0 || metrics.tms_write_failures > 0 || metrics.pincode_transient_failures > 0) && (
+                <section className={`${cardClass} flex flex-wrap items-center justify-between gap-3 px-5 py-3.5`}>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-ink2">
+                    {metrics.handoffs > 0 && (
+                      <span className="flex items-center gap-2">
+                        <AlertIcon size={16} className="text-hue-orange" />
+                        {metrics.handoffs} {metrics.handoffs === 1 ? 'conversation needs' : 'conversations need'} the desk
+                        <Pill tone="warn">{metrics.handoffs}</Pill>
+                      </span>
+                    )}
+                    {metrics.tms_write_failures > 0 && (
+                      <span className="flex items-center gap-2">
+                        <AlertIcon size={16} className="text-hue-red" />
+                        {metrics.tms_write_failures} TMS write {metrics.tms_write_failures === 1 ? 'failure' : 'failures'}
+                        <Pill tone="danger">{metrics.tms_write_failures}</Pill>
+                      </span>
+                    )}
+                    {metrics.pincode_transient_failures > 0 && (
+                      <span className="flex items-center gap-2">
+                        <AlertIcon size={16} className="text-hue-orange" />
+                        {metrics.pincode_transient_failures} pincode lookup{' '}
+                        {metrics.pincode_transient_failures === 1 ? 'retry' : 'retries'}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/conversations')}
+                    className="text-[13px] font-medium text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink"
+                  >
+                    Open conversations
+                  </button>
+                </section>
+              )}
+
+              <section className={`${cardClass} overflow-hidden`} aria-label="Recovery summary">
+                <p className="px-5 pt-4 text-[12.5px] text-ink3">
+                  All {formatNumber(metrics.total_ndrs)} NDRs and {formatNumber(metrics.total_conversations)} conversations in
+                  this tenant, since the first poll or hook.
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-px bg-hairline sm:grid-cols-4">
+                  <MetricCell
+                    label="Agent-resolved"
+                    value={
+                      <Flow
+                        value={metrics.agent_resolved}
+                        format={(value) => formatNumber(value)}
+                        className="text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink"
+                      />
+                    }
+                    side={`${formatPercent(metrics.agent_resolved_pct)} of conversations`}
+                    caption="Committed reattempts, address fixes and prepaid links. Proxy for rescued shipments."
                   />
-                  <OperationStat label="TMS retries" value={formatNumber(metrics.tms_retries)} />
-                  <OperationStat
-                    label="Pincode lookup retries"
-                    value={formatNumber(metrics.pincode_transient_failures)}
-                    tone={metrics.pincode_transient_failures > 0 ? 'warn' : 'default'}
+                  <MetricCell
+                    label="Contacted within 30 min"
+                    value={
+                      <Flow
+                        value={Math.round(metrics.contacted_within_30_min_pct * 10)}
+                        format={(value) => formatPercent(value / 10)}
+                        className="text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink"
+                      />
+                    }
+                    side={`${formatNumber(metrics.contacted_within_30_min)} of ${formatNumber(metrics.total_ndrs)} NDRs`}
+                    caption="First contact within 30 minutes of the failed attempt."
                   />
-                  <OperationStat label="LLM spend" value={formatInr(metrics.llm_cost_inr, { compactSmall: true })} />
-                  <OperationStat label="LLM calls" value={formatNumber(metrics.llm_calls_count)} />
+                  <MetricCell
+                    label="Time to resolve"
+                    value={
+                      <Flow
+                        value={metrics.ttr?.median_seconds ?? 0}
+                        format={(value) => (metrics.ttr === null ? '—' : formatDuration(value))}
+                        className="text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink"
+                      />
+                    }
+                    side={metrics.ttr !== null ? 'median' : undefined}
+                    caption={
+                      metrics.ttr === null
+                        ? 'No resolved conversations yet.'
+                        : `p90 ${formatDuration(metrics.ttr.p90_seconds)} across ${metrics.ttr.sample_size} resolved${
+                            metrics.ttr.fallback_count > 0 ? `, ${metrics.ttr.fallback_count} using start time` : ''
+                          }.`
+                    }
+                  />
+                  <MetricCell
+                    label="Cost per resolved"
+                    value={
+                      metrics.cost_per_agent_resolved.llm_only_inr === null ? (
+                        <span className="text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink">—</span>
+                      ) : (
+                        <Flow
+                          value={Math.round(metrics.cost_per_agent_resolved.llm_only_inr * 100)}
+                          format={(value) => formatInr(value / 100)}
+                          className="text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink"
+                        />
+                      )
+                    }
+                    side={metrics.cost_per_agent_resolved.llm_only_inr !== null ? 'LLM only' : undefined}
+                    caption={
+                      metrics.cost_per_agent_resolved.llm_only_inr === null
+                        ? 'Appears once a shipment is resolved by the agent.'
+                        : `Loaded ${formatInr(metrics.cost_per_agent_resolved.loaded_inr)} with ${formatInr(
+                            metrics.cost_per_agent_resolved.infra_cost_per_conversation_inr,
+                          )} infra per conversation. Target is under ₹10 LLM-only.`
+                    }
+                  />
+                </div>
+              </section>
+
+              <section className="overflow-hidden rounded-[14px] bg-hairline shadow-[0_0_0_1px_var(--hair)]" aria-label="Operations">
+                <dl className="grid grid-cols-2 gap-px bg-hairline sm:grid-cols-4">
+                  <SmallStat label="Total NDRs">
+                    <Flow value={metrics.total_ndrs} format={(value) => formatNumber(value)} />
+                  </SmallStat>
+                  <SmallStat label="Conversations">
+                    <Flow value={metrics.total_conversations} format={(value) => formatNumber(value)} />
+                  </SmallStat>
+                  <SmallStat label="Contacted">
+                    <Flow value={metrics.contacted} format={(value) => formatNumber(value)} />
+                  </SmallStat>
+                  <SmallStat label="Opt-outs">
+                    <Flow value={metrics.opt_outs} format={(value) => formatNumber(value)} />
+                  </SmallStat>
+                  <SmallStat label="TMS write failures">
+                    <Flow value={metrics.tms_write_failures} format={(value) => formatNumber(value)} />
+                  </SmallStat>
+                  <SmallStat label="TMS retries">
+                    <Flow value={metrics.tms_retries} format={(value) => formatNumber(value)} />
+                  </SmallStat>
+                  <SmallStat label="Pincode retries">
+                    <Flow value={metrics.pincode_transient_failures} format={(value) => formatNumber(value)} />
+                  </SmallStat>
+                  <SmallStat label="LLM spend">
+                    <Flow
+                      value={Math.round(metrics.llm_cost_inr * 10000)}
+                      format={(value) => formatInr(value / 10000, { compactSmall: true })}
+                    />
+                  </SmallStat>
                 </dl>
               </section>
             </>
           )}
 
-          <section className={`${cardClass} p-5 sm:p-6`}>
-            <h2 className="text-sm font-semibold text-ink">How these are measured</h2>
-            <dl className="mt-3.5 grid gap-x-10 gap-y-3 text-[13px] leading-5 text-ink-muted sm:grid-cols-2">
+          <details className="group px-1 text-[12.5px] text-ink3">
+            <summary className="cursor-pointer list-none font-medium text-ink3 underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink">
+              How these numbers are measured
+            </summary>
+            <dl className="mt-3 grid gap-x-8 gap-y-3 border-t border-hairline pt-3 sm:grid-cols-2">
               <div>
-                <dt className="font-medium text-ink">Contacted within 30 minutes</dt>
-                <dd>Conversations whose first contact time is at most 30 minutes after the NDR failed attempt, divided by all NDRs known for this tenant.</dd>
+                <dt className="font-medium text-ink2">Contacted within 30 minutes</dt>
+                <dd>Conversations whose first contact is at most 30 minutes after the failed attempt, divided by all NDRs in this tenant.</dd>
               </div>
               <div>
-                <dt className="font-medium text-ink">Agent-resolved</dt>
-                <dd>Committed reattempt, address update or prepaid outcome. It is a proxy for rescued shipments, not confirmed delivery or avoided RTO.</dd>
+                <dt className="font-medium text-ink2">Agent-resolved</dt>
+                <dd>Committed reattempt, address update or prepaid outcome. Proxy for rescued shipments, not confirmed delivery or avoided RTO.</dd>
               </div>
               <div>
-                <dt className="font-medium text-ink">Time to resolve</dt>
-                <dd>Commit time minus the NDR failed attempt time. When the attempt time is missing, the conversation start time is used and counted as a fallback.</dd>
+                <dt className="font-medium text-ink2">Time to resolve</dt>
+                <dd>Commit time minus the failed attempt time. Missing attempt times fall back to conversation start time and are counted.</dd>
               </div>
               <div>
-                <dt className="font-medium text-ink">Cost per agent-resolved shipment</dt>
-                <dd>All LLM call cost for the tenant divided by agent-resolved outcomes. The loaded figure adds the configured infra cost per conversation.</dd>
+                <dt className="font-medium text-ink2">Cost per resolved shipment</dt>
+                <dd>All LLM call cost for the tenant divided by agent-resolved outcomes. Loaded adds the configured infra cost per conversation.</dd>
               </div>
             </dl>
-            <p className="mt-4 text-xs text-ink-muted">
-              Every metric and list on this console is filtered by the selected tenant key hash.
-            </p>
-          </section>
+            <p className="mt-3">Every metric and list here is filtered by the selected tenant key hash.</p>
+          </details>
         </>
       )}
     </div>

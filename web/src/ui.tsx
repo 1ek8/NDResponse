@@ -1,127 +1,165 @@
-import type { ReactNode, SVGProps } from 'react';
-import type { Tone } from './format';
+import type { ReactNode, SelectHTMLAttributes, SVGProps } from 'react';
+import { SPRING } from './lib/spring';
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
-function iconBase(size: number) {
-  return {
-    width: size,
-    height: size,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.8,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-    focusable: false as const,
-  };
-}
-
-export function SendIcon({ size = 18, ...props }: IconProps) {
+function DuoIcon({
+  size = 18,
+  children,
+  className,
+  ...props
+}: IconProps & { children: ReactNode }) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <path d="M4.5 12h14" />
-      <path d="M12.5 6l6 6-6 6" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+      {...props}
+    >
+      <g strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.22">
+        {children}
+      </g>
+      <g strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </g>
     </svg>
   );
 }
 
-export function ArrowLeftIcon({ size = 18, ...props }: IconProps) {
+export function SendIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <path d="M19 12H5" />
-      <path d="M11 6l-6 6 6 6" />
-    </svg>
+    <DuoIcon {...props}>
+      <path d="M15.4 2.6 2.4 8.1l4.3 2 2 4.9 6.7-12.4Z" />
+      <path d="M6.7 10.1 15.4 2.6" />
+    </DuoIcon>
   );
 }
 
-export function ArrowUpRightIcon({ size = 16, ...props }: IconProps) {
+export function ArrowLeftIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <path d="M7 17L17 7" />
-      <path d="M8 7h9v9" />
-    </svg>
+    <DuoIcon {...props}>
+      <path d="M14.5 9H3.8" />
+      <path d="M8.2 4.4 3.6 9l4.6 4.6" />
+    </DuoIcon>
   );
 }
 
-export function RefreshIcon({ size = 16, ...props }: IconProps) {
+export function ArrowUpRightIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <path d="M20 11a8 8 0 10-2.3 6.3" />
-      <path d="M20 4v7h-7" />
-    </svg>
+    <DuoIcon {...props}>
+      <path d="M5.5 12.5 12.5 5.5" />
+      <path d="M6.8 5.5h5.7v5.7" />
+    </DuoIcon>
   );
 }
 
-export function LockIcon({ size = 16, ...props }: IconProps) {
+export function RefreshIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <rect x="5" y="11" width="14" height="9" rx="2" />
-      <path d="M8 11V8a4 4 0 018 0v3" />
-    </svg>
+    <DuoIcon {...props}>
+      <path d="M14.6 9a5.6 5.6 0 1 1-1.6-3.9" />
+      <path d="M14.8 3.2v4.1h-4.1" />
+    </DuoIcon>
   );
 }
 
-export function ShieldIcon({ size = 18, ...props }: IconProps) {
+export function LockIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <path d="M12 3l7 3v5.5c0 4.3-2.9 7.7-7 9.5-4.1-1.8-7-5.2-7-9.5V6l7-3z" />
-      <path d="M9 12l2 2 4-4" />
-    </svg>
+    <DuoIcon {...props}>
+      <rect x="4.2" y="8.2" width="9.6" height="7" rx="2" />
+      <path d="M6.3 8.2V6.1a2.7 2.7 0 0 1 5.4 0v2.1" />
+    </DuoIcon>
   );
 }
 
-export function AlertIcon({ size = 16, ...props }: IconProps) {
+export function ShieldIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 8v5" />
-      <path d="M12 16.5h.01" />
-    </svg>
+    <DuoIcon {...props}>
+      <path d="M9 2.2 14.4 4.5v4.3c0 3.2-2.2 5.7-5.4 7-3.2-1.3-5.4-3.8-5.4-7V4.5L9 2.2Z" />
+      <path d="m6.6 8.9 1.7 1.7 3.2-3.4" />
+    </DuoIcon>
   );
 }
 
-export function ChevronLeftIcon({ size = 16, ...props }: IconProps) {
+export function AlertIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <path d="M15 6l-6 6 6 6" />
-    </svg>
+    <DuoIcon {...props}>
+      <circle cx="9" cy="9" r="6.5" />
+      <path d="M9 5.6v4" />
+      <path d="M9 12.2h.01" />
+    </DuoIcon>
   );
 }
 
-export function ChevronRightIcon({ size = 16, ...props }: IconProps) {
+export function ChevronLeftIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <path d="M9 6l6 6-6 6" />
-    </svg>
+    <DuoIcon {...props}>
+      <path d="M10.8 4.6 6.4 9l4.4 4.4" />
+    </DuoIcon>
   );
 }
 
-export function ExternalIcon({ size = 14, ...props }: IconProps) {
+export function ChevronRightIcon(props: IconProps) {
   return (
-    <svg {...iconBase(size)} {...props}>
-      <path d="M14 5h5v5" />
-      <path d="M19 5l-8 8" />
-      <path d="M19 14v4a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1h4" />
-    </svg>
+    <DuoIcon {...props}>
+      <path d="M7.2 4.6 11.6 9l-4.4 4.4" />
+    </DuoIcon>
   );
 }
 
-const TONE_CLASSES: Record<Tone, string> = {
-  neutral: 'bg-surface-muted text-ink-muted ring-line',
-  good: 'bg-good-soft text-good ring-good/20',
-  warn: 'bg-warn-soft text-warn ring-warn/25',
-  danger: 'bg-danger-soft text-danger ring-danger/25',
-  accent: 'bg-accent-soft text-accent ring-accent/25',
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <DuoIcon {...props}>
+      <path d="M4.6 7.2 9 11.6l4.4-4.4" />
+    </DuoIcon>
+  );
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <DuoIcon {...props}>
+      <path d="m4.4 9.3 3 3 6.2-6.6" />
+    </DuoIcon>
+  );
+}
+
+const TONE_DOT: Record<Tone, string> = {
+  neutral: 'bg-ink4',
+  good: 'bg-hue-green',
+  warn: 'bg-hue-orange',
+  danger: 'bg-hue-red',
+  accent: 'bg-accent',
 };
 
-export function StatusBadge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+export type Tone = 'neutral' | 'good' | 'warn' | 'danger' | 'accent';
+
+export function StatusMark({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink2">
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${TONE_DOT[tone]}`} aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
+
+const PILL_TONE: Record<Tone, string> = {
+  neutral: 'bg-well text-ink2',
+  good: 'bg-good-soft text-ink',
+  warn: 'bg-warn-soft text-ink',
+  danger: 'bg-danger-soft text-ink',
+  accent: 'bg-accent-soft text-ink',
+};
+
+export function Pill({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${TONE_CLASSES[tone]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium leading-5 ${PILL_TONE[tone]}`}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+      <span className={`h-1.5 w-1.5 rounded-full ${TONE_DOT[tone]}`} aria-hidden="true" />
       {children}
     </span>
   );
@@ -132,7 +170,7 @@ export function Spinner({ className = '' }: { className?: string }) {
     <span
       role="status"
       aria-label="Loading"
-      className={`inline-block h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-accent motion-reduce:animate-none ${className}`}
+      className={`inline-block h-3.5 w-3.5 animate-spin rounded-full border-[1.5px] border-hairline-strong border-t-ink2 motion-reduce:animate-none ${className}`}
     />
   );
 }
@@ -141,17 +179,17 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+      className="card-flat enter-soft flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-[13px] text-ink2"
     >
       <span className="flex items-start gap-2">
-        <AlertIcon className="mt-0.5 shrink-0" />
+        <AlertIcon className="mt-px shrink-0 text-hue-red" size={16} />
         <span>{message}</span>
       </span>
       {onRetry !== undefined && (
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-md px-2 py-1 text-sm font-medium underline underline-offset-2 hover:bg-danger/10"
+          className="rounded-[6px] text-[13px] font-medium text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink"
         >
           Try again
         </button>
@@ -160,11 +198,20 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
   );
 }
 
-export function EmptyState({ title, description }: { title: string; description: string }) {
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong px-6 py-12 text-center">
-      <p className="text-sm font-semibold text-ink">{title}</p>
-      <p className="mt-1.5 max-w-md text-sm leading-6 text-ink-muted">{description}</p>
+    <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
+      <p className="text-[14px] font-medium text-ink">{title}</p>
+      <p className="mt-1.5 max-w-sm text-[13px] leading-[1.5] text-ink3">{description}</p>
+      {action !== undefined && <div className="mt-4">{action}</div>}
     </div>
   );
 }
@@ -173,22 +220,88 @@ export function SkeletonRows({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-2" aria-hidden="true">
       {Array.from({ length: rows }).map((_, index) => (
-        <div key={index} className="h-14 animate-pulse rounded-lg bg-surface-muted motion-reduce:animate-none" />
+        <div key={index} className="h-12 animate-pulse rounded-[10px] bg-well motion-reduce:animate-none" />
       ))}
     </div>
   );
 }
 
-export const buttonPrimary =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50';
+export function SegmentedControl({
+  name,
+  value,
+  options,
+  onChange,
+  ariaLabel,
+}: {
+  name: string;
+  value: string;
+  options: Array<{ value: string; label: string }>;
+  onChange: (value: string) => void;
+  ariaLabel: string;
+}) {
+  const index = Math.max(0, options.findIndex((option) => option.value === value));
+  const count = Math.max(1, options.length);
+  return (
+    <div
+      role="radiogroup"
+      aria-label={ariaLabel}
+      className="well relative grid rounded-[12px] p-1"
+      style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+    >
+      <span
+        aria-hidden="true"
+        className="ink-knob pointer-events-none absolute inset-y-1 left-1 rounded-[9px]"
+        style={{
+          width: `calc((100% - 8px) / ${count})`,
+          transform: `translateX(${index * 100}%)`,
+          transitionProperty: 'transform',
+          transitionDuration: '480ms',
+          transitionTimingFunction: SPRING,
+        }}
+      />
+      {options.map((option) => {
+        const checked = option.value === value;
+        return (
+          <label
+            key={option.value}
+            className="seg-label relative z-10 flex h-8 cursor-pointer items-center justify-center rounded-[9px] px-2 text-[13px] transition-colors duration-150"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={checked}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
+            <span className={checked ? 'text-on-graphite' : 'text-ink3 hover:text-ink2'}>{option.label}</span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
 
-export const buttonSecondary =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-surface px-3.5 py-2 text-sm font-medium text-ink ring-1 ring-inset ring-line-strong transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50';
+export function SelectInput({
+  className = '',
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <span className={`relative block ${className}`}>
+      <select {...props} className="field w-full">
+        {children}
+      </select>
+      <ChevronDownIcon
+        size={14}
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink3"
+      />
+    </span>
+  );
+}
 
-export const buttonGhost =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50';
-
-export const inputClass =
-  'w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-faint';
-
-export const cardClass = 'rounded-xl bg-surface shadow-card ring-1 ring-line/80';
+export const buttonGraphite =
+  'btn-graphite inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-medium';
+export const buttonQuiet =
+  'inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium text-ink2 transition-colors hover:bg-well hover:text-ink disabled:cursor-not-allowed disabled:opacity-40';
+export const cardClass = 'card';
