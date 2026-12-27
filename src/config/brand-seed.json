@@ -1,0 +1,79 @@
+[
+  {
+    "brand": "Wakefit",
+    "tone": "friendly",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "greeting_style": "warm",
+    "version": 1
+  },
+  {
+    "brand": "Plum",
+    "tone": "formal",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "greeting_style": "standard",
+    "version": 1
+  },
+  {
+    "brand": "boAt",
+    "tone": "playful",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "greeting_style": "brief",
+    "version": 1
+  },
+  {
+    "brand": "Sugar Cosmetics",
+    "tone": "concise",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "version": 1
+  },
+  {
+    "brand": "Mamaearth",
+    "tone": "friendly",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "greeting_style": "warm",
+    "version": 1
+  },
+  {
+    "brand": "Bewakoof",
+    "tone": "playful",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "greeting_style": "brief",
+    "version": 1
+  },
+  {
+    "brand": "Lenskart Lite",
+    "tone": "formal",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "greeting_style": "standard",
+    "version": 1
+  },
+  {
+    "brand": "Bombay Shaving Co",
+    "tone": "concise",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "version": 1
+  },
+  {
+    "brand": "Snitch",
+    "tone": "friendly",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "greeting_style": "warm",
+    "version": 1
+  },
+  {
+    "brand": "The Souled Store",
+    "tone": "concise",
+    "allowed_actions": ["reattempt", "address_update", "prepaid"],
+    "languages": ["en", "hinglish", "hi", "ta"],
+    "version": 1
+  }
+]
