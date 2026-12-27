@@ -483,6 +483,15 @@ export async function lockConversationForUpdate(
   return row !== undefined ? mapConversationRow(row) : null;
 }
 
+export async function countActiveConversations(db: Queryable, keyHash: string): Promise<number> {
+  const result = await db.query<{ count: string }>(
+    `SELECT count(*)::text AS count FROM conversations
+     WHERE key_hash = $1 AND status NOT IN ('closed','handoff','opted_out','rto_closed','closed_polite','write_failed')`,
+    [keyHash],
+  );
+  return Number(result.rows[0]?.count ?? '0');
+}
+
 export async function findConversationByKeyHashAwb(
   db: Queryable,
   keyHash: string,

@@ -88,6 +88,14 @@ export class LlmGateway {
     return this.spentInr;
   }
 
+  getSpendCapInr(): number {
+    return this.spendCapInr;
+  }
+
+  isSpendCapReached(): boolean {
+    return this.spentInr >= this.spendCapInr;
+  }
+
   getTraces(): readonly LlmCallTrace[] {
     return this.traces;
   }

@@ -10,6 +10,7 @@ import type { AppConfig } from '../config/env.js';
 import {
   addConversationCost,
   appendTimelineEvent,
+  countActiveConversations,
   findConversationByKeyHashAwb,
   findInboundByIdempotencyHash,
   getBrandConfigForConversation,
@@ -70,6 +71,11 @@ import {
 import type { TmsRetryOptions } from '../tms/retry.js';
 import { sha256Hex } from '../tms/canonical.js';
 import {
+  executeTmsWrite,
+  normalizeOutcomePayload,
+  WritebackValidationError,
+} from '../writeback/adapters.js';
+import {
   detectAbuse,
   detectConfirmation,
   hasPromptInjection,
@@ -104,6 +110,13 @@ export class ConversationDataError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'ConversationDataError';
+  }
+}
+
+export class ConversationCapacityError extends Error {
+  constructor(message = 'Active conversation limit reached for this key') {
+    super(message);
+    this.name = 'ConversationCapacityError';
   }
 }
 
@@ -435,6 +448,11 @@ export class ConversationOrchestrator {
           created: false,
           conversation: opted ? { ...existing, status: 'opted_out' } : existing,
         };
+      }
+
+      const activeCount = await countActiveConversations(db, keyHash);
+      if (activeCount >= this.config.MAX_ACTIVE_CONVERSATIONS_PER_KEY) {
+        throw new ConversationCapacityError();
       }
 
       const brandConfig = await getBrandConfigForConversation(db, input.ndr.brand);
@@ -1449,42 +1467,22 @@ export class ConversationOrchestrator {
       }
     };
     try {
+      // 5.1/5.2: re-validate and normalize the committed outcome before persisting the ledger row.
+      const normalizedPayload = normalizeOutcomePayload(action, payload, now);
       const client = await this.getTmsClient(db, conversation);
       const { record } = await this.ledger.getOrCreatePending({
         conversationId: conversation.id,
         keyHash: conversation.keyHash,
         awb: conversation.awb,
         action,
-        payload,
+        payload: normalizedPayload,
         outcomeId: conversation.id,
       });
       attemptKeyPrefix = sha256Hex(record.idempotencyKey).slice(0, 16);
 
       const writeCall = (idempotencyKey: string): Promise<TmsShipmentMutationResponse> => {
-        const op = (): Promise<TmsShipmentMutationResponse> => {
-          const options = { idempotencyKey };
-          switch (action) {
-            case 'reattempt':
-              return client.scheduleReattempt(conversation.awb, {
-                date: payload.date as string,
-                slot: payload.slot as 'morning' | 'afternoon' | 'evening',
-                ...(typeof payload.note === 'string' ? { note: payload.note } : {}),
-              }, options);
-            case 'address_update':
-              return client.updateAddress(conversation.awb, {
-                line1: payload.line1 as string,
-                landmark: payload.landmark as string,
-                city: payload.city as string,
-                pincode: payload.pincode as string,
-              }, options);
-            case 'prepaid':
-              return client.updatePaymentMode(conversation.awb, { mode: 'prepaid' }, options);
-            case 'rto':
-              return client.markRto(conversation.awb, { reason: payload.reason as string }, options);
-            case 'opt_out':
-              return client.optOut(conversation.awb, options);
-          }
-        };
+        const op = (): Promise<TmsShipmentMutationResponse> =>
+          executeTmsWrite(client, conversation.awb, action, normalizedPayload, { idempotencyKey });
         const baseRetry = this.retryOptions(conversation.keyHash, `POST /v1/shipments/{awb}/${action}`);
         return withTmsRetry(op, {
           ...baseRetry,
@@ -1511,7 +1509,7 @@ export class ConversationOrchestrator {
         record,
         send: writeCall,
         readBack,
-        canReadBackConfirm: (shipment) => canReadBackConfirmWrite(action, payload, shipment),
+        canReadBackConfirm: (shipment) => canReadBackConfirmWrite(action, normalizedPayload, shipment),
         maxReadBackAttempts: 2,
         maxReplayAttempts: 1,
       });
@@ -1540,7 +1538,12 @@ export class ConversationOrchestrator {
           conversation_id: conversation.id,
           key_hash_prefix: keyHashPrefix(conversation.keyHash),
           action,
-          error_code: error instanceof TmsError ? error.code : 'UNKNOWN',
+          error_code:
+            error instanceof TmsError
+              ? error.code
+              : error instanceof WritebackValidationError
+                ? 'WRITEBACK_INVALID'
+                : 'UNKNOWN',
         },
         'TMS outcome write failed',
       );
