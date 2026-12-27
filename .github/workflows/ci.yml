@@ -29,8 +29,8 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://ndresponse:ndresponse_local_dev@localhost:5432/ndresponse_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -62,7 +62,7 @@ jobs:
       OPS_SESSION_SECRET: ci-s3ss10n-9f2c-4b7a-8e1d-6a0f3c5b2d9e-7a1c
       OPS_PASSWORD: CI-only-NDR-rescue-2026
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build production image
         run: docker build -t ndresponse:ci .
       - name: Check runtime image contains web build and migrations and no .env
